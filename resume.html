@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Resume — Karen Amadi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root{--navy-deepest:#04111f;--navy-dark:#071a30;--blue-royal:#1565c0;--blue-primary:#1976d2;--blue-sky:#42a5f5;--blue-pale:#90caf9;--blue-ice:#bbdefb;--text-bright:#e8f4fd;--text-main:#b0d4f0;--text-muted:#6a9fc4;--accent:#29b6f6;--card-bg:rgba(15,45,82,0.65);--card-border:rgba(41,182,246,0.18);}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'Poppins',sans-serif;background:var(--navy-deepest);color:var(--text-main);overflow-x:hidden;animation:pageFade .5s ease-in;}
+    @keyframes pageFade{from{opacity:0;}to{opacity:1;}}
+    h1,h2,h3,h4,h5,h6{font-family:'Raleway',sans-serif;color:var(--text-bright);}
+    a{color:var(--accent);text-decoration:none;transition:color .3s;} a:hover{color:var(--blue-ice);}
+    #particle-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.3;}
+    #header{position:fixed;top:0;left:0;right:0;z-index:1000;padding:14px 0;transition:background .4s,box-shadow .4s;}
+    #header.scrolled{background:rgba(4,17,31,.93);backdrop-filter:blur(14px);box-shadow:0 2px 30px rgba(0,0,0,.5);}
+    #header .container{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;}
+    .site-name{font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--accent);letter-spacing:.05em;}
+    .site-name span{color:var(--blue-ice);}
+    nav ul{list-style:none;display:flex;gap:2rem;align-items:center;}
+    nav ul li a{font-size:.83rem;font-weight:500;color:var(--text-main);letter-spacing:.04em;text-transform:uppercase;padding:4px 0;position:relative;transition:color .3s;}
+    nav ul li a::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:2px;background:var(--accent);border-radius:2px;transition:width .3s ease;}
+    nav ul li a:hover,nav ul li a.active{color:var(--blue-ice);}
+    nav ul li a:hover::after,nav ul li a.active::after{width:100%;}
+    nav ul li.has-dropdown{position:relative;}
+    .dropdown-custom{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%) translateY(8px);background:rgba(7,20,40,.97);border:1px solid var(--card-border);border-radius:12px;padding:10px 0;min-width:210px;opacity:0;visibility:hidden;transition:opacity .25s,transform .25s,visibility .25s;backdrop-filter:blur(12px);z-index:100;}
+    nav ul li.has-dropdown:hover .dropdown-custom{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0);}
+    .dropdown-custom a{display:block;padding:9px 20px;font-size:.82rem;color:var(--text-main);transition:background .2s,color .2s,padding-left .2s;}
+    .dropdown-custom a:hover{background:rgba(41,182,246,.1);color:var(--blue-ice);padding-left:28px;}
+    .header-social a{width:34px;height:34px;border:1px solid rgba(41,182,246,.3);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:.82rem;margin-left:8px;transition:all .3s;}
+    .header-social a:hover{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-2px);}
+    .nav-toggle{display:none;background:none;border:1px solid rgba(41,182,246,.3);color:var(--text-main);font-size:1.3rem;padding:4px 10px;border-radius:6px;cursor:pointer;}
+    @media(max-width:991px){.nav-toggle{display:block;}.main-nav{display:none;}.main-nav.open{display:block;position:absolute;top:100%;left:0;right:0;background:rgba(4,17,31,.97);border-top:1px solid var(--card-border);padding:1rem 0;}.main-nav.open ul{flex-direction:column;gap:0;}.main-nav.open ul li a{padding:12px 24px;display:block;}.dropdown-custom{position:static;transform:none;opacity:1;visibility:visible;border:none;border-radius:0;background:rgba(15,45,82,.5);padding:0;}.dropdown-custom a{padding-left:40px;}}
+    .page-hero{padding:130px 0 30px;position:relative;z-index:1;}
+    .breadcrumb-nav{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--text-muted);margin-bottom:1rem;font-family:'Space Mono',monospace;}
+    .breadcrumb-nav a{color:var(--text-muted);} .breadcrumb-nav a:hover{color:var(--accent);}
+    .breadcrumb-nav .sep{opacity:.4;} .breadcrumb-nav .current{color:var(--accent);}
+    .page-label{font-family:'Space Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:8px;}
+    .download-bar{background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:2.5rem;position:relative;z-index:1;}
+    .download-bar span{font-family:'Space Mono',monospace;font-size:.82rem;color:var(--text-bright);font-weight:700;}
+    .btn-dl{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--blue-primary),var(--blue-royal));color:#fff;border:none;border-radius:8px;padding:8px 20px;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .3s;text-decoration:none;}
+    .btn-dl:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(25,118,210,.4);color:#fff;}
+    .resume-content{position:relative;z-index:1;padding-bottom:80px;}
+    .section-divider{margin:2.5rem 0 1.4rem;}
+    .section-divider h3{font-size:1rem;font-weight:800;color:var(--text-bright);text-transform:uppercase;letter-spacing:.1em;font-family:'Space Mono',monospace;display:flex;align-items:center;gap:10px;}
+    .section-divider h3::after{content:'';flex:1;height:2px;background:linear-gradient(90deg,var(--accent),transparent);border-radius:2px;}
+    .timeline-item{padding-left:1.8rem;border-left:2px solid rgba(41,182,246,.2);margin-bottom:2rem;position:relative;}
+    .timeline-item::before{content:'';position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--navy-deepest);box-shadow:0 0 0 3px rgba(41,182,246,.2);}
+    .item-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.3rem;margin-bottom:.25rem;}
+    .item-title{font-size:1rem;font-weight:700;color:var(--text-bright);font-family:'Raleway',sans-serif;}
+    .item-date{font-family:'Space Mono',monospace;font-size:.72rem;color:var(--accent);background:rgba(41,182,246,.1);border:1px solid rgba(41,182,246,.2);border-radius:6px;padding:2px 10px;white-space:nowrap;}
+    .item-subtitle{font-size:.85rem;color:var(--accent);margin-bottom:.4rem;font-weight:500;}
+    .item-location{font-size:.8rem;color:var(--text-muted);margin-bottom:.6rem;}
+    .item-bullets{list-style:none;padding:0;}
+    .item-bullets li{font-size:.87rem;color:var(--text-muted);padding:3px 0 3px 1.2rem;position:relative;line-height:1.65;}
+    .item-bullets li::before{content:'▸';position:absolute;left:0;color:var(--accent);font-size:.75rem;top:5px;}
+    .item-bullets li strong{color:var(--blue-sky);}
+    .skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;}
+    .skill-block{background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;padding:1.2rem;}
+    .skill-block .sb-label{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:.7rem;}
+    .skill-tags-wrap{display:flex;flex-wrap:wrap;gap:5px;}
+    .stag{background:rgba(25,118,210,.12);border:1px solid rgba(41,182,246,.18);border-radius:5px;padding:3px 9px;font-size:.76rem;font-weight:600;color:var(--blue-pale);}
+    .awards-row{display:flex;flex-wrap:wrap;gap:.6rem;}
+    .award-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,213,79,.08);border:1px solid rgba(255,213,79,.2);border-radius:8px;padding:5px 12px;font-size:.78rem;font-weight:600;color:#ffd54f;}
+    .cert-list{list-style:none;padding:0;}
+    .cert-list li{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(41,182,246,.07);font-size:.87rem;flex-wrap:wrap;gap:.3rem;}
+    .cert-list li:last-child{border-bottom:none;}
+    .cert-name{color:var(--text-bright);font-weight:600;}
+    .cert-issuer{color:var(--text-muted);font-size:.78rem;}
+    .cert-date{font-family:'Space Mono',monospace;font-size:.72rem;color:var(--accent);}
+    #scroll-top{position:fixed;bottom:30px;right:30px;width:44px;height:44px;border-radius:50%;background:var(--blue-primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:pointer;opacity:0;visibility:hidden;transition:all .3s;z-index:999;box-shadow:0 4px 20px rgba(25,118,210,.4);}
+    #scroll-top.show{opacity:1;visibility:visible;}
+    footer{background:var(--navy-dark);border-top:1px solid rgba(41,182,246,.1);padding:40px 0 24px;position:relative;z-index:1;text-align:center;}
+    .footer-brand{font-family:'Space Mono',monospace;font-size:1rem;font-weight:700;color:var(--accent);margin-bottom:.4rem;}
+    .footer-social a{width:36px;height:36px;border-radius:50%;border:1px solid rgba(41,182,246,.25);display:inline-flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:.85rem;margin:0 4px;transition:all .3s;}
+    .footer-social a:hover{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-3px);}
+    .footer-copy{font-size:.8rem;color:var(--text-muted);margin-top:1rem;}
+  </style>
+</head>
+<body>
+  <canvas id="particle-canvas"></canvas>
+  <header id="header">
+    <div class="container">
+      <a href="index.html" class="site-name">KA<span>.</span></a>
+      <nav class="main-nav" id="main-nav">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="resume.html" class="active">Resume</a></li>
+          <li><a href="credentials.html">Credentials</a></li>
+          <li class="has-dropdown"><a href="#">Portfolio &#9662;</a>
+            <div class="dropdown-custom">
+              <a href="work-samples.html">&#128193; Work Samples</a>
+              <a href="capstone.html">&#128302; Capstone &ndash; Noveltea</a>
+              <a href="contact.html">&#9993;&#65039; Contact</a>
+            </div>
+          </li>
+        </ul>
+      </nav>
+      <div class="d-flex align-items-center gap-2">
+        <div class="header-social">
+          <a href="https://linkedin.com/in/karen-amadi-3a9a02252/" target="_blank">in</a>
+          <a href="https://github.com/nyekachi" target="_blank">gh</a>
+          <a href="mailto:karenamadi101@icloud.com">@</a>
+        </div>
+        <button class="nav-toggle" id="nav-toggle">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-hero">
+      <div class="container">
+        <div class="breadcrumb-nav"><a href="index.html">Home</a><span class="sep">/</span><span class="current">Resume</span></div>
+        <span class="page-label">Personal Data</span>
+        <h1 style="font-size:clamp(2rem,4vw,3rem);font-weight:800;color:var(--text-bright);margin-bottom:.4rem;">Karen <span style="color:var(--accent);">Amadi</span></h1>
+        <p style="font-size:.88rem;color:var(--text-muted);">
+          +1 (437)-231-9663 &nbsp;&middot;&nbsp;
+          <a href="mailto:karenamadi101@icloud.com">karenamadi101@icloud.com</a> &nbsp;&middot;&nbsp;
+          <a href="https://github.com/nyekachi" target="_blank">github.com/nyekachi</a> &nbsp;&middot;&nbsp;
+          <a href="https://linkedin.com/in/karen-amadi-3a9a02252/" target="_blank">linkedin.com/in/karenamadi101</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="resume-content">
+      <div class="container">
+
+        <div class="download-bar">
+          <span>&#128196; Karen Amadi &mdash; Resume</span>
+          <a href="Karen_Resume.pdf" download class="btn-dl">&#11015; Download PDF</a>
+        </div>
+
+        <div class="section-divider"><h3>&#127891; Education</h3></div>
+        <div class="timeline-item">
+          <div class="item-header">
+            <span class="item-title">Diploma, Computer Programming and Analysis</span>
+            <span class="item-date">Sep 2023 &ndash; Present</span>
+          </div>
+          <div class="item-subtitle">George Brown College</div>
+          <div class="item-location">Toronto, ON, Canada</div>
+          <div class="awards-row">
+            <span class="award-pill">&#127942; Dean&rsquo;s Honour List &mdash; Fall 2025</span>
+            <span class="award-pill">&#129351; DRABPE Pitch Contest Winner &mdash; Nov 2025</span>
+            <span class="award-pill">&#127775; GBC Entrepreneur of the Month &mdash; Nov 2025</span>
+            <span class="award-pill">&#128105;&#8205;&#128187; Tech Fellowship for Women Mentor &mdash; Sep 2023</span>
+          </div>
+        </div>
+
+        <div class="section-divider"><h3>&#128188; Professional Experience</h3></div>
+        <div class="timeline-item">
+          <div class="item-header">
+            <span class="item-title">Founder, Product Manager &mdash; Gropad &middot; Ping+</span>
+            <span class="item-date">Nov 2024 &ndash; Present</span>
+          </div>
+          <div class="item-location">Remote, ON</div>
+          <ul class="item-bullets">
+            <li>Scaled a cross-platform mobile app matching people in schools and cities using natural language with context intelligence; built with <strong>Flutter</strong> and <strong>Supabase</strong> for frontend, database, authentication and media storage.</li>
+            <li>Led product discovery by gathering user feedback, identifying pain points, and translating insights into product requirements.</li>
+            <li>Led Agile-style iterations, continuously improving UX, retention, and feature adoption.</li>
+          </ul>
+        </div>
+
+        <div class="section-divider"><h3>&#9881;&#65039; Technical Skills</h3></div>
+        <div class="skills-grid" style="margin-bottom:2rem;">
+          <div class="skill-block">
+            <span class="sb-label">Languages</span>
+            <div class="skill-tags-wrap">
+              <span class="stag">Java</span><span class="stag">Python</span><span class="stag">JavaScript</span><span class="stag">C#</span><span class="stag">C/C++</span><span class="stag">Dart</span><span class="stag">TypeScript</span><span class="stag">HTML/CSS</span><span class="stag">SQL</span><span class="stag">SwiftUI</span>
+            </div>
+          </div>
+          <div class="skill-block">
+            <span class="sb-label">Frameworks</span>
+            <div class="skill-tags-wrap">
+              <span class="stag">React.js</span><span class="stag">React Native</span><span class="stag">Flutter</span><span class="stag">TensorFlow</span><span class="stag">PyTorch</span><span class="stag">.NET</span><span class="stag">Node.js</span><span class="stag">Express.js</span><span class="stag">Flask</span><span class="stag">MongoDB</span>
+            </div>
+          </div>
+          <div class="skill-block">
+            <span class="sb-label">Tools</span>
+            <div class="skill-tags-wrap">
+              <span class="stag">Git</span><span class="stag">Docker</span><span class="stag">Linux/Unix</span><span class="stag">CI/CD Pipelines</span><span class="stag">Supabase</span><span class="stag">Firebase</span><span class="stag">Azure</span>
+            </div>
+          </div>
+          <div class="skill-block">
+            <span class="sb-label">Other</span>
+            <div class="skill-tags-wrap">
+              <span class="stag">LLM / GenAI</span><span class="stag">Relational DB</span><span class="stag">Jira</span><span class="stag">Agile/Scrum</span><span class="stag">Unit Testing</span><span class="stag">Functional Programming</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-divider"><h3>&#128640; Projects</h3></div>
+        <div class="timeline-item">
+          <div class="item-header"><span class="item-title">AI Product Lab | HCM Feedback Classifier</span></div>
+          <ul class="item-bullets">
+            <li>Engineered a functional GenAI prototype using <strong>Python</strong> to categorize unstructured HR feedback into functional product units (e.g., Payroll, UX, AI), mirroring Dayforce&rsquo;s unified database environment.</li>
+            <li>Developed a <strong>Streamlit</strong> dashboard that visualizes high friction areas for roadmap prioritization from messy user complaints.</li>
+            <li>Built automated data pipelines with <strong>Pandas</strong> to analyze feedback volume and frequency enabling data-driven decisions for product feature adoption and retention.</li>
+            <li>Delivered a live-code demo facilitating strategic alignment for Summer 2026 planning by identifying feedback as mobile-experience related.</li>
+          </ul>
+        </div>
+        <div class="timeline-item">
+          <div class="item-header"><span class="item-title">Product Management Web Application</span></div>
+          <ul class="item-bullets">
+            <li>Designed and built a web-based product management system using <strong>.NET Core</strong> and <strong>JavaScript</strong>.</li>
+            <li>Applied Agile principles to plan features, manage iterations, and improve usability based on feedback.</li>
+            <li>Implemented CI/CD pipelines using GitHub Actions and deployed to Azure App Services.</li>
+          </ul>
+        </div>
+        <div class="timeline-item">
+          <div class="item-header">
+            <span class="item-title">Gomoku AI Game</span>
+            <a href="https://github.com/nyekachi/Gomokugame" target="_blank" style="font-size:.75rem;color:var(--accent);border:1px solid rgba(41,182,246,.3);border-radius:6px;padding:2px 10px;">GitHub</a>
+          </div>
+          <ul class="item-bullets">
+            <li>Engineered an AI-driven opponent in <strong>Java</strong> utilizing Minimax with Alpha-Beta Pruning, reducing search space complexity and improving decision-making speed.</li>
+            <li>Optimized heuristic evaluation functions to simulate strategic gameplay for AI product initiatives.</li>
+            <li>Translated complex logical constraints into a functional game engine demonstrating ability to turn messy problems into working solutions.</li>
+          </ul>
+        </div>
+
+        <div class="section-divider"><h3>&#129309; Activities &amp; Other Experience</h3></div>
+        <div class="timeline-item">
+          <div class="item-header">
+            <span class="item-title">Campus IT Volunteer</span>
+            <span class="item-date">Sep 2023 &ndash; Present</span>
+          </div>
+          <div class="item-subtitle">George Brown College</div>
+          <div class="item-location">Toronto, ON</div>
+          <ul class="item-bullets">
+            <li>Provided technical and user support to students and faculty, improving issue resolution and user satisfaction.</li>
+            <li>Participated in cloud migration simulations, supporting deployment and management of <strong>Azure</strong> virtual machines.</li>
+            <li>Communicated technical concepts clearly to non-technical users.</li>
+          </ul>
+        </div>
+
+        <div class="section-divider"><h3>&#127894;&#65039; Certifications</h3></div>
+        <div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;padding:1.5rem;">
+          <ul class="cert-list">
+            <li><div><span class="cert-name">Foundations of Cybersecurity</span><br><span class="cert-issuer">Google</span></div><span class="cert-date">August 2025</span></li>
+            <li><div><span class="cert-name">Cybersecurity Foundations Specialization</span><br><span class="cert-issuer">Infosec</span></div><span class="cert-date">August 2025</span></li>
+            <li><div><span class="cert-name">Front-End Development</span><br><span class="cert-issuer">LearnQuest</span></div><span class="cert-date">September 2025</span></li>
+            <li><div><span class="cert-name">Fundamentals of Visualization &amp; Design with Tableau</span><br><span class="cert-issuer">University of Colorado Boulder</span></div><span class="cert-date">Expected May 2026</span></li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-brand">KA<span style="color:var(--blue-ice);">.</span></div>
+      <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:.8rem;">Karen Amadi &middot; COMP3078 Portfolio</p>
+      <div class="footer-social">
+        <a href="https://linkedin.com/in/karen-amadi-3a9a02252/" target="_blank">in</a>
+        <a href="https://github.com/nyekachi" target="_blank">gh</a>
+        <a href="mailto:karenamadi101@icloud.com">@</a>
+      </div>
+      <p class="footer-copy">&copy; 2026 Karen Amadi &middot; All Rights Reserved</p>
+    </div>
+  </footer>
+  <div id="scroll-top">&#8593;</div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+  (()=>{
+    'use strict';
+    const canvas=document.getElementById('particle-canvas'),ctx=canvas.getContext('2d');
+    let W,H,particles=[];
+    const COLORS=['#1976d2','#2196f3','#42a5f5','#90caf9','#29b6f6'];
+    function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+    function Particle(){this.x=Math.random()*W;this.y=Math.random()*H;this.r=Math.random()*1.5+.4;this.color=COLORS[Math.floor(Math.random()*COLORS.length)];this.speedX=(Math.random()-.5)*.3;this.speedY=(Math.random()-.5)*.3;this.alpha=Math.random()*.4+.1;}
+    function initP(){particles=[];const c=Math.min(Math.floor((W*H)/22000),70);for(let i=0;i<c;i++)particles.push(new Particle());}
+    function animate(){ctx.clearRect(0,0,W,H);particles.forEach(p=>{p.x+=p.speedX;p.y+=p.speedY;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.color;ctx.globalAlpha=p.alpha;ctx.fill();ctx.globalAlpha=1;});requestAnimationFrame(animate);}
+    window.addEventListener('resize',()=>{resize();initP();});resize();initP();animate();
+    const header=document.getElementById('header'),scrollBtn=document.getElementById('scroll-top');
+    window.addEventListener('scroll',()=>{header.classList.toggle('scrolled',window.scrollY>60);scrollBtn.classList.toggle('show',window.scrollY>300);},{passive:true});
+    scrollBtn.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+    document.getElementById('nav-toggle').addEventListener('click',()=>document.getElementById('main-nav').classList.toggle('open'));
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>About — Karen Amadi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <style>
+    :root {
+      --navy-deepest:#04111f; --navy-dark:#071a30; --navy-mid:#0c2340; --navy-surface:#0f2d52;
+      --blue-royal:#1565c0; --blue-primary:#1976d2; --blue-medium:#2196f3; --blue-sky:#42a5f5;
+      --blue-pale:#90caf9; --blue-ice:#bbdefb; --text-bright:#e8f4fd; --text-main:#b0d4f0;
+      --text-muted:#6a9fc4; --accent:#29b6f6; --card-bg:rgba(15,45,82,0.65); --card-border:rgba(41,182,246,0.18);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'Poppins',sans-serif;background:var(--navy-deepest);color:var(--text-main);overflow-x:hidden;}
+    h1,h2,h3,h4,h5,h6{font-family:'Raleway',sans-serif;color:var(--text-bright);}
+    a{color:var(--accent);text-decoration:none;transition:color .3s;}
+    a:hover{color:var(--blue-ice);}
+    #particle-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.35;}
+    /* HEADER */
+    #header{position:fixed;top:0;left:0;right:0;z-index:1000;padding:14px 0;transition:background .4s,box-shadow .4s;}
+    #header.scrolled{background:rgba(4,17,31,.93);backdrop-filter:blur(14px);box-shadow:0 2px 30px rgba(0,0,0,.5);}
+    #header .container{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;}
+    .site-name{font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--accent);letter-spacing:.05em;}
+    .site-name span{color:var(--blue-ice);}
+    nav ul{list-style:none;display:flex;gap:2rem;align-items:center;}
+    nav ul li a{font-size:.83rem;font-weight:500;color:var(--text-main);letter-spacing:.04em;text-transform:uppercase;padding:4px 0;position:relative;transition:color .3s;}
+    nav ul li a::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:2px;background:var(--accent);border-radius:2px;transition:width .3s ease;}
+    nav ul li a:hover,nav ul li a.active{color:var(--blue-ice);}
+    nav ul li a:hover::after,nav ul li a.active::after{width:100%;}
+    nav ul li.has-dropdown{position:relative;}
+    .dropdown-custom{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%) translateY(8px);background:rgba(7,20,40,.97);border:1px solid var(--card-border);border-radius:12px;padding:10px 0;min-width:210px;opacity:0;visibility:hidden;transition:opacity .25s,transform .25s,visibility .25s;backdrop-filter:blur(12px);z-index:100;}
+    nav ul li.has-dropdown:hover .dropdown-custom{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0);}
+    .dropdown-custom a{display:block;padding:9px 20px;font-size:.82rem;color:var(--text-main);transition:background .2s,color .2s,padding-left .2s;}
+    .dropdown-custom a:hover{background:rgba(41,182,246,.1);color:var(--blue-ice);padding-left:28px;}
+    .header-social a{width:34px;height:34px;border:1px solid rgba(41,182,246,.3);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:.82rem;margin-left:8px;transition:all .3s;}
+    .header-social a:hover{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-2px);}
+    .nav-toggle{display:none;background:none;border:1px solid rgba(41,182,246,.3);color:var(--text-main);font-size:1.3rem;padding:4px 10px;border-radius:6px;cursor:pointer;}
+    @media(max-width:991px){
+      .nav-toggle{display:block;} .main-nav{display:none;}
+      .main-nav.open{display:block;position:absolute;top:100%;left:0;right:0;background:rgba(4,17,31,.97);border-top:1px solid var(--card-border);padding:1rem 0;}
+      .main-nav.open ul{flex-direction:column;gap:0;} .main-nav.open ul li a{padding:12px 24px;display:block;}
+      .dropdown-custom{position:static;transform:none;opacity:1;visibility:visible;border:none;border-radius:0;background:rgba(15,45,82,.5);padding:0;}
+      .dropdown-custom a{padding-left:40px;}
+    }
+    /* PAGE */
+    .page-hero{padding:140px 0 60px;position:relative;z-index:1;}
+    .breadcrumb-nav{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--text-muted);margin-bottom:1.5rem;font-family:'Space Mono',monospace;}
+    .breadcrumb-nav a{color:var(--text-muted);} .breadcrumb-nav a:hover{color:var(--accent);}
+    .breadcrumb-nav .sep{opacity:.4;} .breadcrumb-nav .current{color:var(--accent);}
+    .page-label{font-family:'Space Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:12px;}
+    .page-title{font-size:clamp(2rem,4vw,3rem);font-weight:800;color:var(--text-bright);margin-bottom:1rem;}
+    .page-title span{color:var(--accent);}
+    .section-pad{padding:70px 0;position:relative;z-index:1;}
+    .section-label{font-family:'Space Mono',monospace;font-size:.7rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:10px;}
+    .section-title{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;color:var(--text-bright);margin-bottom:1.4rem;}
+    .section-title span{color:var(--accent);}
+    .divider{width:50px;height:3px;background:linear-gradient(90deg,var(--accent),transparent);border-radius:2px;margin-bottom:1.8rem;}
+    .content-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;padding:2rem;margin-bottom:1.5rem;position:relative;overflow:hidden;}
+    .content-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue-primary),var(--accent),transparent);}
+    /* TABS */
+    .doc-tabs{display:flex;gap:.6rem;margin-bottom:2rem;flex-wrap:wrap;}
+    .doc-tab{background:rgba(15,45,82,.5);border:1px solid var(--card-border);border-radius:50px;padding:8px 22px;font-size:.83rem;font-weight:600;color:var(--text-muted);cursor:pointer;transition:all .25s;}
+    .doc-tab.active,.doc-tab:hover{background:var(--blue-primary);border-color:var(--blue-primary);color:#fff;box-shadow:0 4px 16px rgba(25,118,210,.35);}
+    .doc-panel{display:none;} .doc-panel.active{display:block;}
+    /* PDF VIEWER */
+    .pdf-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;overflow:hidden;}
+    .pdf-toolbar{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(41,182,246,.1);flex-wrap:wrap;gap:10px;}
+    .pdf-toolbar-title{font-family:'Space Mono',monospace;font-size:.8rem;color:var(--text-bright);font-weight:700;}
+    .pdf-toolbar-actions{display:flex;gap:.6rem;}
+    .btn-pdf-action{background:rgba(41,182,246,.1);border:1px solid rgba(41,182,246,.25);color:var(--text-main);border-radius:8px;padding:5px 14px;font-size:.78rem;cursor:pointer;transition:all .25s;font-family:'Poppins',sans-serif;}
+    .btn-pdf-action:hover{background:rgba(41,182,246,.2);color:var(--blue-ice);}
+    .pdf-embed-area{background:#1a1a2e;min-height:600px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:2rem;}
+    .pdf-embed-area iframe{width:100%;height:600px;border:none;border-radius:4px;}
+    .pdf-placeholder{text-align:center;}
+    .pdf-placeholder .ph-icon{font-size:3rem;margin-bottom:.8rem;}
+    .pdf-placeholder p{font-size:.88rem;color:var(--text-muted);margin-bottom:1.2rem;}
+    .pdf-placeholder code{color:var(--accent);font-size:.82rem;background:rgba(41,182,246,.08);padding:2px 8px;border-radius:4px;}
+    /* COVER LETTER TEMPLATE */
+    .cover-template{background:rgba(255,255,255,.97);border-radius:12px;padding:3rem;color:#1a1a2e;font-family:'Poppins',sans-serif;max-width:750px;margin:0 auto;}
+    .cover-template h4{color:#1565c0;font-family:'Raleway',sans-serif;margin-bottom:.5rem;}
+    .cover-template p{color:#333;line-height:1.8;font-size:.93rem;margin-bottom:1rem;}
+    .cover-template .cl-date{color:#666;font-size:.85rem;margin-bottom:2rem;}
+    .cover-template .cl-heading{font-size:1.1rem;font-weight:700;color:#0c2340;margin-bottom:.3rem;}
+    .cover-template .cl-sub{font-size:.85rem;color:#555;margin-bottom:2rem;}
+    .cover-template hr{border-color:rgba(21,101,192,.15);margin:1.5rem 0;}
+    .cover-template .highlight{color:#1565c0;font-weight:600;}
+    /* SKILLS */
+    .skill-group{margin-bottom:1.4rem;}
+    .skill-group-label{font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.7rem;display:block;}
+    .skill-tags{display:flex;flex-wrap:wrap;gap:6px;}
+    .skill-tag{background:rgba(25,118,210,.12);border:1px solid rgba(41,182,246,.2);border-radius:6px;padding:4px 12px;font-size:.78rem;font-weight:600;color:var(--blue-pale);transition:all .25s;cursor:default;}
+    .skill-tag:hover{background:rgba(41,182,246,.18);border-color:var(--accent);color:var(--blue-ice);transform:translateY(-2px);}
+    /* SCROLL TOP */
+    #scroll-top{position:fixed;bottom:30px;right:30px;width:44px;height:44px;border-radius:50%;background:var(--blue-primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:pointer;opacity:0;visibility:hidden;transition:all .3s;z-index:999;box-shadow:0 4px 20px rgba(25,118,210,.4);}
+    #scroll-top.show{opacity:1;visibility:visible;}
+    /* FOOTER */
+    footer{background:var(--navy-dark);border-top:1px solid rgba(41,182,246,.1);padding:40px 0 24px;position:relative;z-index:1;text-align:center;}
+    .footer-brand{font-family:'Space Mono',monospace;font-size:1rem;font-weight:700;color:var(--accent);margin-bottom:.4rem;}
+    .footer-social a{width:36px;height:36px;border-radius:50%;border:1px solid rgba(41,182,246,.25);display:inline-flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:.85rem;margin:0 4px;transition:all .3s;}
+    .footer-social a:hover{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-3px);}
+    .footer-copy{font-size:.8rem;color:var(--text-muted);margin-top:1rem;}}
+  
+    /* Page fade-in */
+    body { animation: pageFade .5s ease-in; }
+    @keyframes pageFade { from { opacity: 0; } to { opacity: 1; } }
+  
+    /* AOS fallback — ensure content never stays hidden if AOS is slow */
+    [data-aos] {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+
+  </style>
+</head>
+<body>
+<canvas id="particle-canvas"></canvas>
+
+  <header id="header">
+    <div class="container">
+      <a href="index.html" class="site-name">KA<span>.</span></a>
+      <nav class="main-nav" id="main-nav">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html" class="active">About</a></li>
+          <li><a href="resume.html">Resume</a></li>
+          <li><a href="credentials.html">Credentials</a></li>
+          <li class="has-dropdown">
+            <a href="#">Portfolio ▾</a>
+            <div class="dropdown-custom">
+              <a href="work-samples.html">📁 Work Samples</a>
+              <a href="capstone.html">🔬 Capstone – Noveltea</a>
+              <a href="contact.html">✉️ Contact</a>
+            </div>
+          </li>
+        </ul>
+      </nav>
+      <div class="d-flex align-items-center gap-2">
+        <div class="header-social">
+          <a href="https://linkedin.com/in/karen-amadi-3a9a02252/" target="_blank">in</a>
+          <a href="https://github.com/nyekachi" target="_blank">gh</a>
+          <a href="mailto:karenamadi101@icloud.com">@</a>
+        </div>
+        <button class="nav-toggle" id="nav-toggle">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-hero">
+      <div class="container">
+        <div class="breadcrumb-nav" data-aos="fade-down"><a href="index.html">Home</a><span class="sep">/</span><span class="current">About</span></div>
+        <span class="page-label" data-aos="fade-up">Personal Data</span>
+        <h1 class="page-title" data-aos="fade-up" data-aos-delay="80">About <span>Karen Amadi</span></h1>
+        <p style="font-size:1rem;color:var(--text-muted);max-width:560px;line-height:1.8;" data-aos="fade-up" data-aos-delay="140">Computer Science student at George Brown College — building scalable, user-centric applications and continuously growing as a developer.</p>
+      </div>
+    </div>
+
+    <section class="section-pad">
+      <div class="container" style="position:relative;z-index:1;">
+
+        <!-- TABS -->
+        <div class="doc-tabs" data-aos="fade-up">
+          <button class="doc-tab active" onclick="switchTab('bio')">👤 Bio &amp; Skills</button>
+          <a href="resume.html" class="doc-tab">📄 Resume</a>
+          <a href="cover-letter.html" class="doc-tab">✉️ Cover Letter</a>
+          <a href="index.html#philosophy" class="doc-tab">💭 Career Goal</a>
+        </div>
+
+        <!-- BIO TAB -->
+        <div id="tab-bio" class="doc-panel active" data-aos="fade-up">
+          <div class="row gy-4 align-items-start">
+            <div class="col-lg-4">
+              <!-- Photo -->
+              <div class="content-card text-center" style="padding:2rem 1.5rem;">
+                <div style="width:150px;height:150px;border-radius:50%;margin:0 auto 1.2rem;border:3px solid rgba(41,182,246,.4);overflow:hidden;box-shadow:0 0 30px rgba(41,182,246,.15);">
+                  <img id="about-profile-img" src="Photos/karen.amadi@georgebrown.ca-2.JPG"
+                    onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22%3E%3Crect width=%22150%22 height=%22150%22 fill=%22%230f2d52%22/%3E%3Ctext x=%2250%25%22 y=%2255%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2260%22%3E👩🏾%3C/text%3E%3C/svg%3E'"
+                    style="width:100%;height:100%;object-fit:cover;" alt="Karen Amadi">
+                </div>
+                <h4 style="font-size:1.2rem;margin-bottom:.2rem;">Karen Amadi</h4>
+                <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:1.2rem;">Computer Programming &amp; Analysis<br>George Brown College · Toronto, ON</p>
+                <div style="display:flex;flex-direction:column;gap:.6rem;text-align:left;">
+                  <a href="mailto:karenamadi101@icloud.com" style="font-size:.8rem;color:var(--text-muted);display:flex;align-items:center;gap:8px;">✉️ karenamadi101@icloud.com</a>
+                  <a href="https://github.com/nyekachi" target="_blank" style="font-size:.8rem;color:var(--text-muted);display:flex;align-items:center;gap:8px;">🐙 github.com/nyekachi</a>
+                  <a href="https://linkedin.com/in/karen-amadi-3a9a02252/" target="_blank" style="font-size:.8rem;color:var(--text-muted);display:flex;align-items:center;gap:8px;">💼 LinkedIn Profile</a>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-8">
+              <div class="content-card">
+                <span class="section-label">Biography</span>
+                <p style="font-size:.95rem;color:var(--text-muted);line-height:1.85;margin-bottom:1rem;">I am a Computer Science student at George Brown College, specializing in Computer Programming and Analysis. My approach to software development is rooted in the belief that technology should be a tool for positive social evolution — I am driven by the challenge of building scalable, user-centric applications that solve real-world problems.</p>
+                <p style="font-size:.95rem;color:var(--text-muted);line-height:1.85;margin-bottom:1rem;">Currently, I am the <strong style="color:var(--blue-sky);">Founder &amp; Product Manager of Gropad (Ping+)</strong>, a cross-platform mobile app matching people in schools and cities based on needs, wants, and desires using natural language with context intelligence — built with Flutter and Supabase. I lead product discovery, Agile-style iterations, and continuous UX improvement.</p>
+                <p style="font-size:.95rem;color:var(--text-muted);line-height:1.85;margin-bottom:1rem;">My capstone, <strong style="color:var(--blue-sky);">NovelTea</strong>, is a gamified social reading platform built with React Native and Firebase. I have also been recognized as <strong style="color:var(--blue-sky);">GBC Entrepreneur of the Month</strong> (November 2025), won the <strong style="color:var(--blue-sky);">DRABPE Pitch Contest</strong>, and serve as a <strong style="color:var(--blue-sky);">mentor in the Tech Fellowship for Women</strong> program.</p>
+                <p style="font-size:.95rem;color:var(--text-muted);line-height:1.85;">As a <strong style="color:var(--blue-sky);">Campus IT Volunteer at George Brown College</strong>, I provide technical support to students and faculty, participate in cloud migration simulations, and communicate complex technical concepts to non-technical users.</p>
+              </div>
+              <!-- Skills -->
+              <div class="content-card">
+                <span class="section-label">Technical Skills</span>
+                <div class="skill-group">
+                  <span class="skill-group-label">Languages</span>
+                  <div class="skill-tags">
+                    <span class="skill-tag">Java</span><span class="skill-tag">Python</span><span class="skill-tag">JavaScript</span><span class="skill-tag">TypeScript</span><span class="skill-tag">Swift / SwiftUI</span><span class="skill-tag">Dart</span><span class="skill-tag">C# / C/C++</span><span class="skill-tag">HTML &amp; CSS</span><span class="skill-tag">SQL</span>
+                  </div>
+                </div>
+                <div class="skill-group">
+                  <span class="skill-group-label">Frameworks &amp; Libraries</span>
+                  <div class="skill-tags">
+                    <span class="skill-tag">React Native</span><span class="skill-tag">React.js</span><span class="skill-tag">Flutter</span><span class="skill-tag">Node.js</span><span class="skill-tag">Express.js</span><span class="skill-tag">.NET</span><span class="skill-tag">Flask</span><span class="skill-tag">TensorFlow</span><span class="skill-tag">PyTorch</span><span class="skill-tag">MongoDB</span><span class="skill-tag">Bootstrap</span>
+                  </div>
+                </div>
+                <div class="skill-group">
+                  <span class="skill-group-label">Tools &amp; Platforms</span>
+                  <div class="skill-tags">
+                    <span class="skill-tag">Firebase</span><span class="skill-tag">Supabase</span><span class="skill-tag">Git &amp; GitHub</span><span class="skill-tag">Docker</span><span class="skill-tag">Linux / Unix</span><span class="skill-tag">CI/CD Pipelines</span><span class="skill-tag">Azure</span><span class="skill-tag">Xcode</span><span class="skill-tag">Expo</span>
+                  </div>
+                </div>
+                <div class="skill-group" style="margin-bottom:0;">
+                  <span class="skill-group-label">Practices &amp; Other</span>
+                  <div class="skill-tags">
+                    <span class="skill-tag">Agile / Scrum</span><span class="skill-tag">Jira</span><span class="skill-tag">LLM / GenAI</span><span class="skill-tag">Unit Testing</span><span class="skill-tag">Functional Programming</span><span class="skill-tag">UI/UX Design</span><span class="skill-tag">GraphQL</span><span class="skill-tag">JWT Auth</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESUME TAB -->
+        <div id="tab-resume" class="doc-panel" data-aos="fade-up">
+          <div class="pdf-card">
+            <div class="pdf-toolbar">
+              <span class="pdf-toolbar-title">📄 Karen Amadi — Resume</span>
+              <div class="pdf-toolbar-actions">
+                <!--
+                  TO LINK YOUR RESUME:
+                  1. Save your resume PDF as "resume.pdf" in the same folder as this HTML file
+                     (e.g. /Users/karenamadi/capstone/documents/resume.pdf)
+                  2. Change onclick below to: openResume('/Users/karenamadi/capstone/documents/resume.pdf')
+                  3. For the download link, change href="#" to your PDF path
+                -->
+                <button class="btn-pdf-action" onclick="openResume('resume.pdf')">👁 View PDF</button>
+                <a href="resume.pdf" download class="btn-pdf-action" style="display:inline-flex;align-items:center;">⬇ Download</a>
+              </div>
+            </div>
+            <div class="pdf-embed-area" id="resume-embed-area">
+              <div class="pdf-placeholder">
+                <div class="ph-icon">📄</div>
+                <p>To display your resume here, save your PDF as<br><code>resume.pdf</code> in the same folder as this HTML file,<br>or use the View PDF button above.</p>
+                <button class="btn-pdf-action" onclick="document.getElementById('resume-file-input').click()">📂 Browse for PDF</button>
+                <input type="file" id="resume-file-input" accept="application/pdf" style="display:none;">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COVER LETTER TAB -->
+        <div id="tab-coverletter" class="doc-panel" data-aos="fade-up">
+          <div class="content-card" style="margin-bottom:1rem;">
+            <p style="font-size:.85rem;color:var(--text-muted);">💡 This is a <strong style="color:var(--text-main);">template cover letter</strong> for a Software Developer / Junior Developer position. Customize the highlighted sections for each specific application. You can also upload your own PDF below.</p>
+          </div>
+          <!-- PDF upload option -->
+          <div style="display:flex;gap:.8rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+            <button class="doc-tab" id="cl-template-btn" onclick="showCL('template')" style="padding:8px 18px;">📝 View Template</button>
+            <button class="doc-tab" id="cl-pdf-btn" onclick="showCL('pdf')">📄 Upload Your PDF</button>
+          </div>
+
+          <div id="cl-template-view">
+            <div class="cover-template">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;">
+                <div>
+                  <div class="cl-heading">Karen Amadi</div>
+                  <div class="cl-sub">Toronto, ON · karenamadi101@icloud.com · github.com/nyekachi · linkedin.com/in/karen-amadi-3a9a02252</div>
+                </div>
+                <div class="cl-date">March 2026</div>
+              </div>
+              <p><strong>[Hiring Manager's Name]</strong><br>[Company Name]<br>[Company Address]<br>Toronto, ON</p>
+              <hr>
+              <p>Dear Hiring Manager,</p>
+              <p>I am writing to express my strong interest in the <span class="highlight">[Job Title]</span> position at <span class="highlight">[Company Name]</span>. As a Computer Programming and Analysis student at George Brown College, I have developed a solid foundation in software development, with hands-on experience across mobile, backend, and AI-driven applications.</p>
+              <p>My capstone project, <span class="highlight">NovelTea</span>, is a full-stack mobile networking platform built with React Native and Firebase, demonstrating my ability to manage the complete development lifecycle — from requirements analysis and system design through to deployment. The project integrates real-time Firestore operations, Firebase Authentication, and a gamified streak-tracking engine, achieving a professional-grade architecture I am proud to present.</p>
+              <p>Beyond the capstone, I have built an <span class="highlight">AI-powered Gomoku game</span> using the Minimax algorithm with Alpha-Beta pruning in Python, a <span class="highlight">GraphQL Employee Management System</span> with JWT authentication and MongoDB, and a <span class="highlight">Fashion MNIST image classifier</span> achieving 87.48% test accuracy with TensorFlow. These projects reflect my commitment to applying computer science fundamentals to solve real problems.</p>
+              <p>I am particularly drawn to <span class="highlight">[Company Name]</span> because of <span class="highlight">[specific reason — e.g., its focus on innovative mobile experiences / commitment to community-driven technology]</span>. I believe my skills in <span class="highlight">[relevant skill from job description]</span> align directly with the needs of your team.</p>
+              <p>I am eager to bring my dedication, curiosity, and practical development experience to your organization. I would welcome the opportunity to discuss how my background aligns with your goals. Thank you for your time and consideration.</p>
+              <p>Sincerely,<br><strong>Karen Amadi</strong></p>
+            </div>
+          </div>
+
+          <div id="cl-pdf-view" style="display:none;">
+            <div class="pdf-card">
+              <div class="pdf-toolbar">
+                <span class="pdf-toolbar-title">✉️ Cover Letter PDF</span>
+                <div class="pdf-toolbar-actions">
+                  <button class="btn-pdf-action" onclick="document.getElementById('cl-file-input').click()">📂 Upload PDF</button>
+                </div>
+              </div>
+              <div class="pdf-embed-area" id="cl-embed-area">
+                <div class="pdf-placeholder">
+                  <div class="ph-icon">✉️</div>
+                  <p>Upload your cover letter PDF here.<br>Save it as <code>cover_letter.pdf</code> in your project folder,<br>or click Upload PDF to browse.</p>
+                  <button class="btn-pdf-action" onclick="document.getElementById('cl-file-input').click()">📂 Browse for PDF</button>
+                  <input type="file" id="cl-file-input" accept="application/pdf" style="display:none;">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CAREER GOAL TAB -->
+        <div id="tab-philosophy" class="doc-panel" data-aos="fade-up">
+          <div class="content-card">
+            <div style="border-left:4px solid var(--accent);background:linear-gradient(135deg,rgba(15,45,82,.5),rgba(21,101,192,.08));border-radius:0 12px 12px 0;padding:1.5rem 2rem;margin-bottom:2rem;">
+              <p style="font-family:'Raleway',sans-serif;font-size:1.25rem;font-style:italic;color:var(--text-bright);margin-bottom:.6rem;">"We are the facilitators of our own creative evolution."</p>
+              <span style="font-size:.85rem;color:var(--accent);font-weight:600;">— Bill Hicks</span>
+            </div>
+            <p style="font-size:.95rem;color:var(--text-muted);line-height:1.85;margin-bottom:1.2rem;">In the rapidly shifting landscape of the "tech world," I believe that a developer's greatest asset is not just the languages they know, but their capacity for continuous adaptation. My philosophy is rooted in the idea that technology is a medium for problem-solving that transcends specific sectors. Whether I am developing a gamified education tool like the Noveltea app or exploring new enterprise certifications, my motivation remains the same: to act as an active facilitator of my own technical and creative growth.</p>
+            <p style="font-size:.95rem;color:var(--text-muted);line-height:1.85;">My career goal is to remain a versatile contributor within the technology industry, refusing to limit my impact to a single niche. Drawing on my academic foundation at George Brown College, I aim to bridge the gap between complex system requirements and meaningful user experiences. By maintaining a commitment to professional development and exploring emerging technologies, I ensure that my work — and my role as a programmer — constantly evolves to meet the challenges of the future.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-brand">KA<span style="color:var(--blue-ice);">.</span></div>
+      <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:.8rem;">Karen Amadi · COMP3078 Portfolio</p>
+      <div class="footer-social">
+        <a href="https://linkedin.com/in/karen-amadi-3a9a02252/" target="_blank">in</a>
+        <a href="https://github.com/nyekachi" target="_blank">gh</a>
+        <a href="mailto:karenamadi101@icloud.com">@</a>
+      </div>
+      <p class="footer-copy">&copy; 2026 Karen Amadi · All Rights Reserved</p>
+    </div>
+  </footer>
+  <div id="scroll-top">↑</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+  <script>
+  (() => {
+    'use strict';
+    
+    const canvas=document.getElementById('particle-canvas'),ctx=canvas.getContext('2d');
+    let W,H,particles=[];
+    const COLORS=['#1976d2','#2196f3','#42a5f5','#90caf9','#29b6f6'];
+    function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+    function Particle(){this.x=Math.random()*W;this.y=Math.random()*H;this.r=Math.random()*1.5+.4;this.color=COLORS[Math.floor(Math.random()*COLORS.length)];this.speedX=(Math.random()-.5)*.3;this.speedY=(Math.random()-.5)*.3;this.alpha=Math.random()*.4+.1;}
+    function initP(){particles=[];const c=Math.min(Math.floor((W*H)/22000),70);for(let i=0;i<c;i++)particles.push(new Particle());}
+    function animate(){ctx.clearRect(0,0,W,H);particles.forEach(p=>{p.x+=p.speedX;p.y+=p.speedY;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.color;ctx.globalAlpha=p.alpha;ctx.fill();ctx.globalAlpha=1;});requestAnimationFrame(animate);}
+    window.addEventListener('resize',()=>{resize();initP();});resize();initP();animate();
+    AOS.init({duration:600,easing:'ease-out-cubic',once:true,disable:false});
+    const header=document.getElementById('header'),scrollBtn=document.getElementById('scroll-top');
+    window.addEventListener('scroll',()=>{header.classList.toggle('scrolled',window.scrollY>60);scrollBtn.classList.toggle('show',window.scrollY>300);},{passive:true});
+    scrollBtn.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+    const toggle=document.getElementById('nav-toggle'),nav=document.getElementById('main-nav');
+    toggle.addEventListener('click',()=>nav.classList.toggle('open'));
+
+    // Tabs
+    window.switchTab = function(name) {
+      document.querySelectorAll('.doc-panel').forEach(p=>p.classList.remove('active'));
+      document.querySelectorAll('.doc-tab').forEach(t=>t.classList.remove('active'));
+      const panel = document.getElementById('tab-'+name);
+      if (panel) panel.classList.add('active');
+      // highlight the button that triggered this
+      const btns = document.querySelectorAll('.doc-tab');
+      btns.forEach(b => { if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'"+name+"'")) b.classList.add('active'); });
+    };
+
+    // Cover letter sub-view
+    window.showCL = function(view) {
+      document.getElementById('cl-template-view').style.display = view==='template'?'block':'none';
+      document.getElementById('cl-pdf-view').style.display = view==='pdf'?'block':'none';
+      document.getElementById('cl-template-btn').classList.toggle('active', view==='template');
+      document.getElementById('cl-pdf-btn').classList.toggle('active', view==='pdf');
+    };
+    showCL('template');
+
+    // Resume PDF browse
+    window.openResume = function(src) {
+      const area = document.getElementById('resume-embed-area');
+      area.innerHTML = `<iframe src="${src}" style="width:100%;height:600px;border:none;border-radius:4px;"></iframe>`;
+    };
+    document.getElementById('resume-file-input').addEventListener('change', e => {
+      const file = e.target.fil

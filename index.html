@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Karen Amadi — Portfolio</title>
+  <meta name="description" content="Karen Amadi — Computer Science student at George Brown College. COMP3078 Career Portfolio.">
+
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy-deepest: #04111f;
+      --navy-dark:    #071a30;
+      --navy-mid:     #0c2340;
+      --navy-surface: #0f2d52;
+      --blue-royal:   #1565c0;
+      --blue-primary: #1976d2;
+      --blue-medium:  #2196f3;
+      --blue-sky:     #42a5f5;
+      --blue-pale:    #90caf9;
+      --blue-ice:     #bbdefb;
+      --blue-frost:   #e3f2fd;
+      --text-bright:  #e8f4fd;
+      --text-main:    #b0d4f0;
+      --text-muted:   #6a9fc4;
+      --accent:       #29b6f6;
+      --accent-glow:  rgba(41,182,246,0.25);
+      --card-bg:      rgba(15,45,82,0.65);
+      --card-border:  rgba(41,182,246,0.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--navy-deepest);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    h1,h2,h3,h4,h5,h6 { font-family: 'Raleway', sans-serif; color: var(--text-bright); }
+    a { color: var(--accent); text-decoration: none; transition: color .3s; }
+    a:hover { color: var(--blue-ice); }
+
+    /* PARTICLE CANVAS */
+    #particle-canvas {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; opacity: 0.4;
+    }
+
+    /* HEADER */
+    #header {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 1000; padding: 14px 0;
+      transition: background .4s, backdrop-filter .4s, box-shadow .4s;
+    }
+    #header.scrolled {
+      background: rgba(4,17,31,0.93);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 2px 30px rgba(0,0,0,0.5);
+    }
+    #header .container { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 1; }
+
+    .site-name { font-family: 'Space Mono', monospace; font-size: 1.1rem; font-weight: 700; color: var(--accent); letter-spacing: .05em; }
+    .site-name span { color: var(--blue-ice); }
+
+    nav ul { list-style: none; display: flex; gap: 2rem; align-items: center; }
+    nav ul li a {
+      font-family: 'Poppins', sans-serif; font-size: .83rem; font-weight: 500;
+      color: var(--text-main); letter-spacing: .04em; text-transform: uppercase;
+      padding: 4px 0; position: relative; transition: color .3s;
+    }
+    nav ul li a::after {
+      content: ''; position: absolute; bottom: -2px; left: 0;
+      width: 0; height: 2px; background: var(--accent); border-radius: 2px; transition: width .3s ease;
+    }
+    nav ul li a:hover, nav ul li a.active { color: var(--blue-ice); }
+    nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
+
+    nav ul li.has-dropdown { position: relative; }
+    .dropdown-custom {
+      position: absolute; top: calc(100% + 14px); left: 50%; transform: translateX(-50%) translateY(8px);
+      background: rgba(7,20,40,0.97); border: 1px solid var(--card-border); border-radius: 12px;
+      padding: 10px 0; min-width: 210px; opacity: 0; visibility: hidden;
+      transition: opacity .25s, transform .25s, visibility .25s; backdrop-filter: blur(12px); z-index: 100;
+    }
+    nav ul li.has-dropdown:hover .dropdown-custom { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+    .dropdown-custom a { display: block; padding: 9px 20px; font-size: .82rem; color: var(--text-main); transition: background .2s, color .2s, padding-left .2s; }
+    .dropdown-custom a:hover { background: rgba(41,182,246,.1); color: var(--blue-ice); padding-left: 28px; }
+
+    .header-social a {
+      width: 34px; height: 34px; border: 1px solid rgba(41,182,246,.3); border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--text-muted); font-size: .85rem; margin-left: 8px; transition: all .3s;
+    }
+    .header-social a:hover { background: var(--accent); border-color: var(--accent); color: #fff; transform: translateY(-2px); }
+
+    .nav-toggle { display: none; background: none; border: 1px solid rgba(41,182,246,.3); color: var(--text-main); font-size: 1.3rem; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+
+    @media (max-width: 991px) {
+      .nav-toggle { display: block; }
+      .main-nav { display: none; }
+      .main-nav.open {
+        display: block; position: absolute; top: 100%; left: 0; right: 0;
+        background: rgba(4,17,31,.97); border-top: 1px solid var(--card-border); padding: 1rem 0;
+      }
+      .main-nav.open ul { flex-direction: column; gap: 0; }
+      .main-nav.open ul li a { padding: 12px 24px; display: block; }
+      .dropdown-custom { position: static; transform: none; opacity: 1; visibility: visible; border: none; border-radius: 0; background: rgba(15,45,82,.5); padding: 0; }
+      .dropdown-custom a { padding-left: 40px; }
+    }
+
+    /* SECTIONS */
+    section { position: relative; z-index: 1; }
+    .section-pad { padding: 100px 0; }
+
+    .section-label {
+      font-family: 'Space Mono', monospace; font-size: .72rem; font-weight: 700;
+      letter-spacing: .18em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 12px;
+    }
+    .section-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; line-height: 1.15; color: var(--text-bright); margin-bottom: 1rem; }
+    .section-title span { color: var(--accent); }
+    .section-desc { font-size: 1.05rem; color: var(--text-muted); line-height: 1.8; max-width: 580px; }
+    .divider-line { width: 60px; height: 3px; background: linear-gradient(90deg, var(--accent), transparent); border-radius: 2px; margin-bottom: 1.5rem; }
+
+    /* HERO */
+    #hero { min-height: 100vh; display: flex; align-items: center; padding: 120px 0 80px; position: relative; overflow: hidden; }
+    #hero::before {
+      content: ''; position: absolute; top: -200px; right: -200px;
+      width: 700px; height: 700px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(21,101,192,.18) 0%, transparent 70%);
+      animation: float-orb 12s ease-in-out infinite alternate;
+    }
+    #hero::after {
+      content: ''; position: absolute; bottom: -150px; left: -100px;
+      width: 500px; height: 500px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(41,182,246,.1) 0%, transparent 70%);
+      animation: float-orb 16s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes float-orb { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(40px,30px) scale(1.08); } }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(41,182,246,.1); border: 1px solid rgba(41,182,246,.25); border-radius: 50px;
+      padding: 6px 16px; font-size: .78rem; font-weight: 600; color: var(--accent); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 1.5rem;
+    }
+
+    .hero-title { font-size: clamp(2.5rem, 5.5vw, 4.2rem); font-weight: 800; line-height: 1.1; margin-bottom: 1rem; color: var(--text-bright); }
+    .hero-title .name-accent {
+      background: linear-gradient(135deg, var(--blue-sky), var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    .hero-subtitle { font-size: 1rem; font-family: 'Space Mono', monospace; color: var(--text-muted); margin-bottom: 1.8rem; min-height: 2em; }
+    .hero-desc { font-size: 1rem; color: var(--text-muted); line-height: 1.8; max-width: 540px; margin-bottom: 2.5rem; }
+
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 3rem; }
+
+    .btn-blue-primary {
+      background: linear-gradient(135deg, var(--blue-primary), var(--blue-royal)); color: #fff; border: none;
+      padding: 13px 32px; border-radius: 50px; font-weight: 600; font-size: .9rem; transition: all .3s;
+      box-shadow: 0 4px 20px rgba(25,118,210,.35); display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-blue-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(25,118,210,.5); color: #fff; }
+
+    .btn-blue-outline {
+      background: transparent; color: var(--accent); border: 1.5px solid var(--accent);
+      padding: 13px 32px; border-radius: 50px; font-weight: 600; font-size: .9rem; transition: all .3s; display: inline-flex; align-items: center;
+    }
+    .btn-blue-outline:hover { background: rgba(41,182,246,.1); transform: translateY(-3px); color: var(--blue-ice); border-color: var(--blue-ice); }
+
+    .hero-socials { display: flex; gap: .9rem; align-items: center; }
+    .hero-social-link {
+      width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid rgba(41,182,246,.3);
+      display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 1.1rem;
+      transition: all .3s ease; background: rgba(15,45,82,.4);
+    }
+    .hero-social-link:hover { background: var(--accent); border-color: var(--accent); color: #fff; transform: translateY(-4px); box-shadow: 0 8px 20px var(--accent-glow); }
+
+    /* HERO VISUAL */
+    .hero-visual { display: flex; align-items: center; justify-content: center; position: relative; }
+    .hero-card-stack { position: relative; width: 340px; height: 380px; }
+
+    .hero-ring {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); border-radius: 50%;
+      border: 1px solid rgba(41,182,246,.15); animation: ring-spin 22s linear infinite;
+    }
+    .hero-ring:nth-child(1) { width: 280px; height: 280px; border-style: dashed; animation-direction: reverse; }
+    .hero-ring:nth-child(2) { width: 340px; height: 340px; animation-duration: 34s; }
+    @keyframes ring-spin { 0% { transform: translate(-50%,-50%) rotate(0deg); } 100% { transform: translate(-50%,-50%) rotate(360deg); } }
+
+    .hero-avatar {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      width: 180px; height: 180px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue-royal), var(--navy-surface));
+      border: 3px solid rgba(41,182,246,.4);
+      display: flex; align-items: center; justify-content: center; font-size: 4.5rem; color: var(--blue-pale);
+      box-shadow: 0 0 50px rgba(41,182,246,.2), inset 0 0 30px rgba(25,118,210,.15);
+      animation: pulse-glow 4s ease-in-out infinite;
+    }
+    @keyframes pulse-glow {
+      0%,100% { box-shadow: 0 0 50px rgba(41,182,246,.2), inset 0 0 30px rgba(25,118,210,.15); }
+      50%      { box-shadow: 0 0 80px rgba(41,182,246,.35), inset 0 0 40px rgba(25,118,210,.25); }
+    }
+
+    .float-chip {
+      position: absolute; background: rgba(7,20,44,.92); border: 1px solid var(--card-border);
+      border-radius: 12px; padding: 10px 16px; display: flex; align-items: center; gap: 9px;
+      font-size: .82rem; font-weight: 600; color: var(--text-bright); backdrop-filter: blur(10px); box-shadow: 0 4px 24px rgba(0,0,0,.3);
+    }
+    .float-chip .chip-icon { font-size: 1.2rem; line-height: 1; flex-shrink: 0; }
+
+    .chip-academic  { top: 10px;   right: -20px; animation: chip-float 4s ease-in-out infinite; }
+    .chip-technical { bottom: 60px; left: -30px;  animation: chip-float 5s ease-in-out 1s infinite alternate; }
+    .chip-capstone  { bottom: 0;    right: -10px; animation: chip-float 6s ease-in-out 2s infinite; }
+
+    /* PROFILE PHOTO */
+    .profile-photo-wrap {
+      width: 200px; height: 200px; border-radius: 50%; position: relative;
+      margin: 0 auto 1.5rem; cursor: pointer; flex-shrink: 0;
+    }
+    .profile-photo-wrap img {
+      width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+      border: 3px solid rgba(41,182,246,.45);
+      box-shadow: 0 0 40px rgba(41,182,246,.2);
+      display: block; transition: filter .3s;
+    }
+    .profile-photo-wrap:hover img { filter: brightness(0.65); }
+    .photo-overlay {
+      position: absolute; inset: 0; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; opacity: 0; transition: opacity .3s;
+      background: rgba(7,26,48,.55); backdrop-filter: blur(4px);
+    }
+    .profile-photo-wrap:hover .photo-overlay { opacity: 1; }
+    .photo-overlay .ovl-icon { font-size: 1.6rem; }
+    .photo-overlay span { font-size: .72rem; font-weight: 600; color: var(--blue-ice); letter-spacing: .05em; text-align: center; }
+
+    /* CREDENTIALS SECTION */
+    #credentials { background: linear-gradient(180deg, var(--navy-deepest) 0%, rgba(7,26,48,.7) 100%); }
+
+    .cred-card {
+      background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 18px;
+      padding: 1.8rem; height: 100%; transition: transform .3s, box-shadow .3s, border-color .3s;
+      position: relative; overflow: hidden;
+    }
+    .cred-card:hover { transform: translateY(-6px); box-shadow: 0 18px 45px rgba(0,0,0,.4); border-color: rgba(41,182,246,.35); }
+
+    .cred-card .ribbon {
+      position: absolute; top: 0; right: 0;
+      background: linear-gradient(135deg, var(--blue-primary), var(--accent));
+      color: #fff; font-size: .65rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      padding: 4px 14px; border-radius: 0 18px 0 12px;
+    }
+
+    .cred-icon-wrap {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .cred-icon-honor  { background: rgba(255,215,0,.1);  border: 1px solid rgba(255,215,0,.25); }
+    .cred-icon-cert   { background: rgba(41,182,246,.1);  border: 1px solid rgba(41,182,246,.25); }
+    .cred-icon-degree { background: rgba(25,118,210,.15); border: 1px solid rgba(25,118,210,.3); }
+
+    .cred-card h5 { font-size: .98rem; font-weight: 700; color: var(--text-bright); margin-bottom: .35rem; }
+    .cred-card .issuer { font-size: .78rem; color: var(--text-muted); margin-bottom: .8rem; }
+    .cred-card .cred-desc { font-size: .84rem; color: var(--text-muted); line-height: 1.6; }
+
+    .cred-file-link {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 1rem;
+      font-size: .8rem; font-weight: 600; color: var(--accent);
+      border: 1px solid rgba(41,182,246,.3); border-radius: 8px; padding: 5px 12px;
+      transition: all .25s;
+    }
+    .cred-file-link:hover { background: rgba(41,182,246,.1); border-color: var(--accent); color: var(--blue-ice); }
+
+    .add-cred-card {
+      background: rgba(15,45,82,.3); border: 2px dashed rgba(41,182,246,.2); border-radius: 18px;
+      padding: 1.8rem; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; cursor: pointer; transition: all .3s; min-height: 200px;
+    }
+    .add-cred-card:hover { border-color: var(--accent); background: rgba(41,182,246,.05); }
+    .add-cred-card .add-icon { font-size: 2rem; margin-bottom: .6rem; opacity: .5; }
+    .add-cred-card p { font-size: .82rem; color: var(--text-muted); margin: 0; }
+
+    @keyframes chip-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+    /* OVERVIEW */
+    #overview { background: linear-gradient(180deg, var(--navy-deepest) 0%, rgba(7,26,48,.6) 100%); }
+
+    .overview-card {
+      background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px;
+      padding: 2.2rem 1.8rem; height: 100%; transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+      cursor: default; position: relative; overflow: hidden;
+    }
+    .overview-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--blue-primary), var(--accent)); opacity: 0; transition: opacity .35s;
+    }
+    .overview-card:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,.4), 0 0 0 1px rgba(41,182,246,.25); border-color: rgba(41,182,246,.35); }
+    .overview-card:hover::before { opacity: 1; }
+
+    .overview-icon { width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-bottom: 1.3rem; }
+    .icon-personal  { background: rgba(25,118,210,.15); color: #64b5f6; }
+    .icon-academic  { background: rgba(41,182,246,.12); color: #29b6f6; }
+    .icon-work      { background: rgba(21,101,192,.18); color: #90caf9; }
+    .overview-card h5 { font-size: 1.05rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-bright); }
+
+    .check-list { list-style: none; padding: 0; }
+    .check-list li { padding: 5px 0; font-size: .88rem; color: var(--text-muted); display: flex; align-items: flex-start; gap: 8px; }
+    .check-list li i { color: var(--accent); margin-top: 2px; flex-shrink: 0; }
+
+    .card-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 1.4rem; font-size: .85rem; font-weight: 600; color: var(--accent); transition: gap .2s, color .2s; }
+    .card-link:hover { gap: 10px; color: var(--blue-ice); }
+
+    /* BIO */
+    #bio { background: linear-gradient(180deg, rgba(7,26,48,.6) 0%, var(--navy-dark) 100%); }
+
+    .bio-contact-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px; padding: 2rem; position: sticky; top: 90px; }
+    .bio-contact-card h6 { font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); font-family: 'Space Mono', monospace; margin-bottom: 1.4rem; }
+
+    .contact-item { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid rgba(41,182,246,.08); }
+    .contact-item:last-child { border-bottom: none; }
+    .contact-icon {
+      width: 38px; height: 38px; border-radius: 10px; background: rgba(41,182,246,.1);
+      border: 1px solid rgba(41,182,246,.2); display: flex; align-items: center; justify-content: center;
+      color: var(--accent); font-size: .9rem; flex-shrink: 0; transition: background .3s, transform .3s;
+    }
+    .contact-item:hover .contact-icon { background: rgba(41,182,246,.22); transform: scale(1.1); }
+    .contact-text { font-size: .82rem; line-height: 1.35; }
+    .contact-text .label { color: var(--text-muted); font-size: .7rem; display: block; margin-bottom: 1px; }
+    .contact-text a, .contact-text span { color: var(--text-main); font-weight: 500; word-break: break-all; }
+    .contact-text a:hover { color: var(--accent); }
+
+    .bio-text p { font-size: 1rem; line-height: 1.85; color: var(--text-muted); margin-bottom: 1.4rem; }
+    .bio-text p strong { color: var(--blue-sky); font-weight: 600; }
+    .bio-text p:last-child { margin-bottom: 0; }
+
+    .tech-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1.5rem; }
+    .tech-tag {
+      background: rgba(25,118,210,.12); border: 1px solid rgba(41,182,246,.2); border-radius: 6px;
+      padding: 4px 12px; font-size: .78rem; font-weight: 600; color: var(--blue-pale); transition: all .25s;
+    }
+    .tech-tag:hover { background: rgba(41,182,246,.18); border-color: var(--accent); color: var(--blue-ice); transform: translateY(-2px); }
+
+    /* PHILOSOPHY */
+    #philosophy { background: linear-gradient(180deg, var(--navy-dark) 0%, var(--navy-deepest) 100%); position: relative; }
+    #philosophy::before {
+      content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(21,101,192,.08) 0%, transparent 70%); pointer-events: none;
+    }
+
+    .quote-block {
+      border-left: 4px solid var(--accent);
+      background: linear-gradient(135deg, rgba(15,45,82,.5), rgba(21,101,192,.08));
+      border-radius: 0 16px 16px 0; padding: 2rem 2.5rem; margin-bottom: 2.5rem; position: relative;
+    }
+    .quote-block::before {
+      content: '\201C'; position: absolute; top: -18px; left: 20px;
+      font-size: 6rem; color: rgba(41,182,246,.12); font-family: Georgia, serif; line-height: 1;
+    }
+    .quote-text { font-family: 'Raleway', sans-serif; font-size: 1.3rem; font-style: italic; color: var(--text-bright); font-weight: 500; line-height: 1.6; margin-bottom: .8rem; }
+    .quote-author { font-size: .85rem; color: var(--accent); font-weight: 600; letter-spacing: .06em; }
+
+    .philosophy-text p { font-size: 1rem; line-height: 1.9; color: var(--text-muted); margin-bottom: 1.4rem; }
+    .philosophy-text p:last-child { margin-bottom: 0; }
+
+    /* SCROLL TOP */
+    #scroll-top {
+      position: fixed; bottom: 30px; right: 30px; width: 44px; height: 44px; border-radius: 50%;
+      background: var(--blue-primary); color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; cursor: pointer; opacity: 0; visibility: hidden; transition: all .3s; z-index: 999;
+      box-shadow: 0 4px 20px rgba(25,118,210,.4);
+    }
+    #scroll-top.show { opacity: 1; visibility: visible; }
+    #scroll-top:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(25,118,210,.55); }
+
+    /* FOOTER */
+    footer { background: var(--navy-dark); border-top: 1px solid rgba(41,182,246,.1); padding: 50px 0 30px; }
+    .footer-brand { font-family: 'Space Mono', monospace; font-size: 1.15rem; font-weight: 700; color: var(--accent); margin-bottom: .5rem; }
+    .footer-social a {
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(41,182,246,.25);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--text-muted); font-size: .95rem; margin: 0 4px; transition: all .3s;
+    }
+    .footer-social a:hover { background: var(--accent); border-color: var(--accent); color: #fff; transform: translateY(-3px); }
+    .footer-copy { font-size: .82rem; color: var(--text-muted); margin-top: 1.5rem; }
+    .footer-copy a { color: var(--accent); }
+
+    /* PRELOADER */ }
+
+    @media (max-width: 768px) {
+      .hero-card-stack { width: 260px; height: 290px; }
+      .hero-avatar { width: 140px; height: 140px; font-size: 3.5rem; }
+      .hero-ring:nth-child(1) { width: 210px; height: 210px; }
+      .hero-ring:nth-child(2) { width: 260px; height: 260px; }
+      .chip-academic  { right: -5px; }
+      .chip-technical { left: -5px; }
+      .chip-capstone  { right: -5px; }
+      .bio-contact-card { position: static; margin-bottom: 2rem; }
+    }
+  
+    /* Page fade-in */
+    body { animation: pageFade .5s ease-in; }
+    @keyframes pageFade { from { opacity: 0; } to { opacity: 1; } }
+  
+    /* AOS fallback — ensure content never stays hidden if AOS is slow */
+    [data-aos] {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+
+  </style>
+</head>
+<body>
+<canvas id="particle-canvas"></canvas>
+
+  <!-- HEADER -->
+  <header id="header">
+    <div class="container">
+      <div class="site-name">KA<span>.</span></div>
+
+      <nav class="main-nav" id="main-nav">
+        <ul>
+          <li><a href="#hero" class="active">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="resume.html">Resume</a></li>
+          <li><a href="credentials.html">Credentials</a></li>
+          <li class="has-dropdown">
+            <a href="#">Portfolio <i class="bi bi-chevron-down" style="font-size:.7rem; vertical-align:middle; margin-left:3px;"></i></a>
+            <div class="dropdown-custom">
+              <a href="work-samples.html"><i class="bi bi-journal-code me-2"></i>Academic Work Samples</a>
+              <a href="capstone.html"><i class="bi bi-cpu me-2"></i>Capstone – Noveltea</a>
+              <a href="contact.html"><i class="bi bi-envelope me-2"></i>Contact</a>
+            </div>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="d-flex align-items-center gap-2">
+        <div class="header-social">
+          <a href="https://linkedin.com/in/karen-amadi-3a9a02252/" target="_blank"><i class="bi bi-linkedin"></i></a>
+          <a href="https://github.com/nyekachi" target="_blank"><i class="bi bi-github"></i></a>
+          <a href="mailto:karenamadi101@icloud.com"><i class="bi bi-envelope"></i></a>
+        </div>
+        <button class="nav-toggle" id="nav-toggle"><i class="bi bi-list"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- HERO -->
+    <section id="hero">
+      <div class="container">
+        <div class="row gy-5 align-items-center">
+
+          <div class="col-lg-6" data-aos="fade-right" data-aos-duration="900">
+            <div class="hero-badge"><i class="bi bi-mortarboard"></i> George Brown College &middot; COMP3078</div>
+            <h1 class="hero-title">Hello, I'm<br><span class="name-accent">Karen Amadi</span></h1>
+            <p class="hero-subtitle">&gt; <span id="typed-hero"></span></p>
+            <p class="hero-desc">A Computer Science student specializing in Computer Programming &amp; Analysis. Building scalable, user-centric applications that solve real-world problems — one commit at a time.</p>
+            <div class="hero-cta">
+              <a href="work-samples.html" class="btn-blue-primary">View My Work <i class="bi bi-arrow-right"></i></a>
+              <a href="#bio" class="btn-blue-outline">About Me</a>
+            </div>
+            <div class="hero-socials">
+              <a href="https://linkedin.com/in/karen-amadi-3a9a02252/" target="_blank" class="hero-social-link"><i class="bi bi-linkedin"></i></a>
+              <a href="https://github.com/nyekachi" target="_blank" class="hero-social-link"><i class="bi bi-github"></i></a>
+              <a href="mailto:karenamadi101@icloud.com" class="hero-social-link"><i class="bi bi-envelope"></i></a>
+            </div>
+          </div>
+
+          <div class="col-lg-6 d-flex justify-content-center" data-aos="fade-left" data-aos-duration="900" data-aos-delay="200">
+            <div class="hero-visual">
+              <div class="hero-card-stack">
+                <div class="hero-ring"></div>
+                <div class="hero-ring"></div>
+                <div class="hero-avatar" style="padding:0; overflow:hidden;">
+                  <img src="Photos/karen.amadi@georgebrown.ca-2.JPG"
+                    onerror="this.style.display='none'; this.parentNode.innerHTML='<i class=\'bi bi-person-fill\'></i>';"
+                    alt="Karen Amadi"
+                    style="width:100%; height:100%; object-fit:cover; object-position:center top; border-radius:50%; display:block;">
+                </div>
+                <div class="float-chip chip-academic"><span class="chip-icon">🎓</span><span>Academic Excellence</span></div>
+                <div class="float-chip chip-technical"><span class="chip-icon">💻</span><span>App Developer</span></div>
+                <div class="float-chip chip-capstone"><span class="chip-icon">📖</span><span>Noveltea App</span></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- OVERVIEW -->
+    <section id="overview" class="section-pad">
+      <div class="container">
+        <div class="row justify-content-center mb-5" data-aos="fade-up">
+          <div class="col-lg-7 text-center">
+            <span class="section-label">Portfolio</span>
+            <h2 class="section-title">Three Core <span>Sections</span></h2>
+            <p class="section-desc mx-auto">A curated collection of my academic journey, technical credentials, and development work — built as a living document for continuous growth.</p>
+          </div>
+        </div>
+        <div class="row gy-4 justify-content-center">
+
+          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="overview-card">
+              <div class="overview-icon icon-personal"><i class="bi bi-person-lines-fill"></i></div>
+              <h5>Personal Data</h5>
+              <ul class="check-list">
+                <li><i class="bi bi-check2-circle"></i>Professional Bio</li>
+                <li><i class="bi bi-check2-circle"></i>Resume &amp; Cover Letter</li>
+                <li><i class="bi bi-check2-circle"></i>Philosophy &amp; Career Goals</li>
+              </ul>
+              <a href="about.html" class="card-link">Explore <i class="bi bi-arrow-right"></i></a>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+            <div class="overview-card">
+              <div class="overview-icon icon-academic"><i class="bi bi-award-fill"></i></div>
+              <h5>Academic Credentials</h5>
+              <ul class="check-list">
+                <li><i class="bi bi-check2-circle"></i>Certificates &amp; Degrees</li>
+                <li><i class="bi bi-check2-circle"></i>Academic Awards</li>
+                <li><i class="bi bi-check2-circle"></i>Transcript (optional)</li>
+              </ul>
+              <a href="credentials.html" class="card-link">Explore <i class="bi bi-arrow-right"></i></a>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+            <div class="overview-card">
+              <div class="overview-icon icon-work"><i class="bi bi-journal-code"></i></div>
+              <h5>Academic Work</h5>
+              <ul class="check-list">
+                <li><i class="bi bi-check2-circle"></i>Work Samples (min. 5)</li>
+                <li><i class="bi bi-check2-circle"></i>Capstone – Noveltea App</li>
+                <li><i class="bi bi-check2-circle"></i>Wireframes &amp; Implementation</li>
+              </ul>
+              <a href="work-samples.html" class="card-link">Explore <i class="bi bi-arrow-right"></i></a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- BIO -->
+    <section id="bio" class="section-pad">
+      <div class="container">
+        <div class="row gy-5 align-items-start">
+
+          <div class="col-lg-4" data-aos="fade-right" data-aos-duration="800">
+
+            <!-- ── Profile Photo ── -->
+            <div class="text-center mb-4">
+              <div class="profile-photo-wrap" id="photo-wrap">
+                <img id="profile-img"
+                  src="Photos/karen.amadi@georgebrown.ca-2.JPG"
+                  onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect width=%22200%22 height=%22200%22 rx=%22100%22 fill=%22%230f2d52%22/%3E%3Ctext x=%2250%25%22 y=%2255%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2270%22%3E👩🏾%3C/text%3E%3C/svg%3E'"
+                  alt="Karen Amadi">
+                <div class="photo-overlay">
+                  <span class="ovl-icon">📷</span>
+                  <span>Preview photo</span>
+                </div>
+              </div>
+              <input type="file" id="photo-input" accept="image/*" style="display:none;">
+            </div>
+
+            <div class="bio-contact-card">
+              <h6>Contact &amp; Links</h6>
+              <div class="contact-item">
+                <div class="contact-icon">✉️</div>
+                <div class="contact-text"><span class="label">Email</span><a href="mailto:karenamadi101@icloud.com">karenamadi101@icloud.com</a></div>
+              </div>
+              <div class="contact-item">
+                <div class="contact-icon" style="font-size:1.1rem;">🐙</div>
+                <div class="contact-text"><span class="label">GitHub</span><a href="https://github.com/nyekachi" target="_blank">github.com/nyekachi</a></div>
+              </div>
+              <div class="contact-item">
+                <div class="contact-icon" style="font-size:1.1rem;">💼</div>
+                <div class="contact-text"><span class="label">LinkedIn</span><a href="https://linkedin.com/in/karen-amadi-3a9a02252/" target="_blank">karen-amadi-3a9a02252</a></div>
+              </div>
+              <div class="contact-item">
+                <div class="contact-icon" style="font-size:1.1rem;">🏫</div>
+                <div class="contact-text"><span class="label">Institution</span><span>George Brown College</span></div>
+              </div>
+              <div class="contact-item">
+                <div class="contact-icon" style="font-size:1.1rem;">📚</div>
+                <div class="contact-text"><span class="label">Program</span><span>Computer Programming &amp; Analysis</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-8" data-aos="fade-left" data-aos-duration="800" data-aos-delay="100">
+            <span class="section-label">Who I Am</span>
+            <h2 class="section-title mb-1">Professional <span>Biography</span></h2>
+            <div class="divider-line mt-3 mb-4"></div>
+            <div class="bio-text">
+              <p>I am a Computer Science student at George Brown College, specializing in Computer Programming and Analysis. My approach to software development is rooted in the belief that technology should be a tool for positive social evolution. I am driven by the challenge of building scalable, user-centric applications that solve real-world problems.</p>
+              <p>My most significant academic achievement to date is the development of the <strong>Noveltea app</strong>, my Capstone Project. This application is designed to encourage reading among youth by gamifying the literary experience, merging modern tech with educational growth. This project allowed me to manage the full development lifecycle, from initial vision and requirements analysis to system implementation.</p>
+              <p>Beyond the classroom, I am deeply committed to the ever-changing "tech world." I refuse to limit myself to a single sector, instead focusing on continuous growth by learning new technologies and pursuing professional certifications. I view my career as a "living document" — a journey of constant adaptation and technical refinement.</p>
+            </div>
+            <div class="tech-tags" data-aos="fade-up" data-aos-delay="200">
+              <span class="tech-tag">Java</span>
+              <span class="tech-tag">Python</span>
+              <span class="tech-tag">JavaScript</span>
+              <span class="tech-tag">HTML &amp; CSS</span>
+              <span class="tech-tag">SQL</span>
+              <span class="tech-tag">Bootstrap</span>
+              <span class="tech-tag">Git &amp; GitHub</span>
+              <span class="tech-tag">Agile/Scrum</span>
+              <span class="tech-tag">UI/UX Design</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- PHILOSOPHY -->
+    <section id="philosophy" class="section-pad">
+      <div class="container">
+        <div class="row justify-content-center">
+          <div class="col-lg-9">
+            <div class="text-center mb-5" data-aos="fade-up">
+              <span class="section-label">My Mindset</span>
+              <h2 class="section-title">Philosophy &amp; <span>Career Goal</span></h2>
+            </div>
+
+            <div class="quote-block" data-aos="fade-up" data-aos-delay="100">
+              <p class="quote-text">We are the facilitators of our own creative evolution.</p>
+              <span class="quote-author">— Bill Hicks</span>
+            </div>
+
+            <div class="philosophy-text" data-aos="fade-up" data-aos-delay="200">
+              <p>In the rapidly shifting landscape of the "tech world," I believe that a developer's greatest asset is not just the languages they know, but their capacity for continuous adaptation. My philosophy is rooted in the idea that technology is a medium for problem-solving that transcends specific sectors. Whether I am developing a gamified education tool like the Noveltea app or exploring new enterprise certifications, my motivation remains the same: to act as an active facilitator of my own technical and creative growth. I view each project as a milestone in a lifelong process of learning and refinement.</p>
+              <p>My career goal is to remain a versatile contributor within the technology industry, refusing to limit my impact to a single niche. Drawing on my academic foundation at George Brown College, I aim to bridge the gap between complex system requirements and meaningful user experiences. By maintaining a commitment to professional development and exploring emerging technologies, I ensure that my work — and my role as a programmer — constantly evolves to meet the challenges of the future.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CREDENTIALS & ACHIEVEMENTS -->
+  <section id="credentials" class="section-pad">
+    <div class="container">
+      <div class="row justify-content-center mb-5" data-aos="fade-up">
+        <div class="col-lg-7 text-center">
+          <span class="section-label">Proof of Work</span>
+          <h2 class="section-title">Credentials &amp; <span>Achievements</span></h2>
+          <p class="section-desc mx-auto">Academic honours and certifications earned through dedication, hard work, and continuous learning.</p>
+        </div>
+      </div>
+
+      <div class="row gy-4">
+
+        <!-- Dean's Honour Roll — PDF embedded inline on click -->
+        <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+          <div class="cred-card">
+            <span class="ribbon">🏆 Honour</span>
+            <div class="cred-icon-wrap cred-icon-honor">🥇</div>
+            <h5>Dean's Honour List</h5>
+            <p class="issuer">George Brown College &middot; Fall 2025</p>
+            <p class="cred-desc">Awarded for achieving a Term GPA of 3.5 or higher in the Computer Programming &amp; Analysis program (T177). Signed by Dean Ana Rita Morais.</p>
+            <!--
+              The PDF is embedded — clicking the button opens it in a lightbox viewer below.
+              To make this work when hosting your site, put Dean_letter_101511541.pdf
+              in the same folder as this HTML file.
+            -->
+            <button class="cred-file-link" onclick="openPdfViewer('documents/Dean_letter_101511541.pdf', 'Dean\'s Honour List — George Brown College')">
+              📄 View Letter
+            </button>
+          </div>
+        </div>
+
+        <!-- Google AI Certification -->
+        <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+          <div class="cred-card">
+            <span class="ribbon">✅ Certified</span>
+            <div class="cred-icon-wrap cred-icon-cert">🤖</div>
+            <h5>Google AI Essentials</h5>
+            <p class="issuer">Google · Coursera &middot; 2025</p>
+            <p class="cred-desc">Covers using AI tools to boost productivity, writing effective prompts, applying generative AI responsibly, and understanding AI capabilities in the workplace.</p>
+            <a href="https://www.coursera.org/account/accomplishments/certificate/AEIP7UOITCPC"
+               target="_blank" class="cred-file-link">
+              🔗 View Certificate
+            </a>
+          </div>
+        </div>
+
+        <!-- Coursera Specialization -->
+        <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+          <div class="cred-card">
+            <span class="ribbon">✅ Specialization</span>
+            <div class="cred-icon-wrap cred-icon-cert">🎓</div>
+            <!--
+              UPDATE THIS: Log into Coursera, open this link and copy the exact
+              specialization title shown on the certificate, then replace the text below.
+              Link: https://www.coursera.org/account/accomplishments/specialization/61ADYOBNKLIK
+            -->
+            <h5>Coursera Specialization</h5>
+            <p class="issuer">Coursera &middot; 2025</p>
+            <p class="cred-desc">Complete the title by opening your certificate link below — then update the title and issuer in this card to match.</p>
+            <a href="https://www.coursera.org/account/accomplishments/specialization/61ADYOBNKLIK"
+               target="_blank" class="cred-file-link">
+              🔗 View Certificate
+            </a>
+          </div>
+        </div>
+
+        <!-- Coursera Single Course -->
+        <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
+          <div class="cred-card">
+            <span class="ribbon">✅ Certified</span>
+            <div class="cred-icon-wrap cred-icon-cert">🎖️</div>
+            <!--
+              UPDATE THIS: Open the link below, copy the course title from your
+              certificate, and replace the text in this card.
+              Link: https://www.coursera.org/account/accomplishments/verify/R5KE4AAY5HSK
+            -->
+            <h5>Coursera Course Certificate</h5>
+            <p class="issuer">Coursera &middot; 2025</p>
+            <p class="cred-desc">Open the certificate link to see the full course name, then update this card's title and issuer to match.</p>
+            <a href="https://www.coursera.org/account/accomplishments/verify/R5KE4AAY5HSK"
+               target="_blank" class="cred-file-link">
+              🔗 View Certificate
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- PDF Lightbox Viewer -->
+  <div id="pdf-lightbox" style="display:none; position:fixed; inset:0; z-index:9000; background:rgba(4,17,31,.95); backdrop-filter:blur(8px); align-items:center; justify-content:center; flex-direction:column;">
+    <div style="width:90%; max-width:860px; height:85vh; position:relative; background:var(--navy-surface); border-radius:16px; border:1px solid var(--card-border); overflow:hidden; display:flex; flex-direction:column;">
+      <div style="padding:14px 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(41,182,246,.15); flex-shrink:0;">
+        <span id="pdf-title" style="font-family:'Raleway',sans-serif; font-weight:700; color:var(--text-bright); font-size:.95rem;"></span>
+        <button onclick="closePdfViewer()" style="background:rgba(41,182,246,.1); border:1px solid rgba(41,182,246,.3); color:var(--text-main); border-radius:8px; padding:5px 14px; cursor:pointer; font-size:.85rem;">✕ Close</button>
+      </div>
+      <iframe id="pdf-frame" src="" style="flex:1; width:100%; border:none;"></iframe>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="text-center">
+    <div class="container">
+      <div class="footer-brand">KA<span style="color:var(--blue-ice);">.</span></div>
+      <p style="font-size:.85rem; color:var(--text-muted); margin-bottom:1rem;">Karen Amadi &middot; COMP3078 Portfolio Development</p>
+      <div class="footer-social">
+        <a href="https://linkedin.com/in/karen-amadi-3a9a02252/" target="_blank"><i class="bi bi-linkedin"></i></a>
+        <a href="https://github.com/nyekachi" target="_blank"><i class="bi bi-github"></i></a>
+        <a href="mailto:karenamadi101@icloud.com"><i class="bi bi-envelope"></i></a>
+      </div>
+      <p class="footer-copy">&copy; 2026 Karen Amadi &middot; All Rights Reserved &middot; Built with the <a href="https://bootstrapmade.com/" target="_blank">FolioOne</a> template</p>
+    </div>
+  </footer>
+
+  <div id="scroll-top"><i class="bi bi-arrow-up-short"></i></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/typed.js@2.1.0/dist/typed.umd.js"></script>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ── Preloader ── */
+    
+
+    /* ── Particle Canvas ── */
+    const canvas = document.getElementById('particle-canvas');
+    const ctx    = canvas.getContext('2d');
+    let W, H, particles = [];
+    const COLORS = ['#1976d2','#2196f3','#42a5f5','#90caf9','#29b6f6'];
+
+    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+
+    function Particle() {
+      this.x      = Math.random() * W;
+      this.y      = Math.random() * H;
+      this.r      = Math.random() * 1.8 + 0.4;
+      this.color  = COLORS[Math.floor(Math.random() * COLORS.length)];
+      this.speedX = (Math.random() - 0.5) * 0.35;
+      this.speedY = (Math.random() - 0.5) * 0.35;
+      this.alpha  = Math.random() * 0.5 + 0.15;
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = Math.min(Math.floor((W * H) / 18000), 90);
+      for (let i = 0; i < count; i++) particles.push(new Particle());
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, W, H);
+      /* connections */
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const d  = Math.sqrt(dx * dx + dy * dy);
+          if (d < 130) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(33,150,243,${0.08 * (1 - d / 130)})`;
+            ctx.lineWidth = 0.6;
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      /* dots */
+      particles.forEach(p => {
+        p.x += p.speedX; p.y += p.speedY;
+        if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+        if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color; ctx.globalAlpha = p.alpha; ctx.fill(); ctx.globalAlpha = 1;
+      });
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', () => { resize(); initParticles(); });
+    resize(); initParticles(); animate();
+
+    /* ── AOS ── */
+    AOS.init({ duration: 600, easing: 'ease-out-cubic', once: true, disable: false });
+
+    /* ── Typed.js ── */
+    new Typed('#typed-hero', {
+      strings: ['Software Developer','CS Student @ GBC','Problem Solver','Noveltea Creator','Lifelong Learner'],
+      typeSpeed: 70, backSpeed: 40, backDelay: 2200, loop: true
+    });
+
+    /* ── Sticky header + active nav ── */
+    const header   = document.getElementById('header');
+    const scrollBtn = document.getElementById('scroll-top');
+    const sections  = ['hero','overview','bio','philosophy','credentials'];
+
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 60);
+      scrollBtn.classList.toggle('show', window.scrollY > 300);
+
+      let current = 'hero';
+      sections.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && window.scrollY >= el.offsetTop - 120) current = id;
+      });
+      document.querySelectorAll('#main-nav a').forEach(a => {
+        a.classList.remove('active');
+        if (a.getAttribute('href') === `#${current}`) a.classList.add('active');
+      });
+    }, { passive: true });
+
+    /* ── Scroll top ── */
+    scrollBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    /* ── Mobile nav ── */
+    const toggle = document.getElementById('nav-toggle');
+    const nav    = document.getElementById('main-nav');
+    toggle.addEventListener('click', () => {
+      nav.classList.toggle('open');
+      toggle.querySelector('i').className = nav.classList.contains('open') ? 'bi bi-x-lg' : 'bi bi-list';
+    });
+    nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      nav.classList.remove('open');
+      toggle.querySelector('i').className = 'bi bi-list';
+    }));
+
+    /* ── PDF Lightbox ── */
+    function openPdfViewer(src, title) {
+      const lb = document.getElementById('pdf-lightbox');
+      document.getElementById('pdf-frame').src = src;
+      document.getElementById('pdf-title').textContent = title;
+      lb.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+    function closePdfViewer() {
+      const lb = document.getElementById('pdf-lightbox');
+      lb.style.display = 'none';
+      document.getElementById('pdf-frame').src = '';
+      document.body.style.overflow = '';
+    }
+    // Close on backdrop click
+    document.getElementById('pdf-lightbox').addEventListener('click', function(e) {
+      if (e.target === this) closePdfViewer();
+    });
+    // Close on Escape
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closePdfViewer(); });
+
+    /* ── Profile Photo Preview ── */
+    const photoWrap  = document.getElementById('photo-wrap');
+    const photoInput = document.getElementById('photo-input');
+    const profileImg = document.getElementById('profile-img');
+    if (photoWrap && photoInput && profileImg) {
+      photoWrap.addEventListener('click', () => photoInput.click());
+      photoInput.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => { profileImg.src = ev.target.result; };
+        reader.readAsDat

@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Noveltea — Capstone Project · Karen Amadi</title>
+  <meta name="description" content="Noveltea capstone project by Karen Amadi — Social reading mobile platform built with React Native and Firebase.">
+
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy-deepest: #04111f;
+      --navy-dark:    #071a30;
+      --navy-mid:     #0c2340;
+      --navy-surface: #0f2d52;
+      --blue-royal:   #1565c0;
+      --blue-primary: #1976d2;
+      --blue-medium:  #2196f3;
+      --blue-sky:     #42a5f5;
+      --blue-pale:    #90caf9;
+      --blue-ice:     #bbdefb;
+      --text-bright:  #e8f4fd;
+      --text-main:    #b0d4f0;
+      --text-muted:   #6a9fc4;
+      --accent:       #29b6f6;
+      --accent-glow:  rgba(41,182,246,0.25);
+      --card-bg:      rgba(15,45,82,0.65);
+      --card-border:  rgba(41,182,246,0.18);
+      --gold:         #ffd54f;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Poppins', sans-serif; background-color: var(--navy-deepest); color: var(--text-main); overflow-x: hidden; }
+    h1,h2,h3,h4,h5,h6 { font-family: 'Raleway', sans-serif; color: var(--text-bright); }
+    a { color: var(--accent); text-decoration: none; transition: color .3s; }
+    a:hover { color: var(--blue-ice); }
+    p { line-height: 1.85; }
+
+    /* CANVAS */
+    #particle-canvas { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; opacity:.35; }
+
+    /* HEADER */
+    #header { position:fixed; top:0; left:0; right:0; z-index:1000; padding:14px 0; transition:background .4s, box-shadow .4s; }
+    #header.scrolled { background:rgba(4,17,31,.93); backdrop-filter:blur(14px); box-shadow:0 2px 30px rgba(0,0,0,.5); }
+    #header .container { display:flex; align-items:center; justify-content:space-between; position:relative; z-index:1; }
+    .site-name { font-family:'Space Mono',monospace; font-size:1.1rem; font-weight:700; color:var(--accent); letter-spacing:.05em; }
+    .site-name span { color:var(--blue-ice); }
+    nav ul { list-style:none; display:flex; gap:2rem; align-items:center; }
+    nav ul li a { font-family:'Poppins',sans-serif; font-size:.83rem; font-weight:500; color:var(--text-main); letter-spacing:.04em; text-transform:uppercase; padding:4px 0; position:relative; transition:color .3s; }
+    nav ul li a::after { content:''; position:absolute; bottom:-2px; left:0; width:0; height:2px; background:var(--accent); border-radius:2px; transition:width .3s ease; }
+    nav ul li a:hover, nav ul li a.active { color:var(--blue-ice); }
+    nav ul li a:hover::after, nav ul li a.active::after { width:100%; }
+    nav ul li.has-dropdown { position:relative; }
+    .dropdown-custom { position:absolute; top:calc(100% + 14px); left:50%; transform:translateX(-50%) translateY(8px); background:rgba(7,20,40,.97); border:1px solid var(--card-border); border-radius:12px; padding:10px 0; min-width:210px; opacity:0; visibility:hidden; transition:opacity .25s, transform .25s, visibility .25s; backdrop-filter:blur(12px); z-index:100; }
+    nav ul li.has-dropdown:hover .dropdown-custom { opacity:1; visibility:visible; transform:translateX(-50%) translateY(0); }
+    .dropdown-custom a { display:block; padding:9px 20px; font-size:.82rem; color:var(--text-main); transition:background .2s, color .2s, padding-left .2s; }
+    .dropdown-custom a:hover { background:rgba(41,182,246,.1); color:var(--blue-ice); padding-left:28px; }
+    .header-social a { width:34px; height:34px; border:1px solid rgba(41,182,246,.3); border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:.85rem; margin-left:8px; transition:all .3s; }
+    .header-social a:hover { background:var(--accent); border-color:var(--accent); color:#fff; transform:translateY(-2px); }
+    .nav-toggle { display:none; background:none; border:1px solid rgba(41,182,246,.3); color:var(--text-main); font-size:1.3rem; padding:4px 10px; border-radius:6px; cursor:pointer; }
+    @media (max-width:991px) {
+      .nav-toggle { display:block; }
+      .main-nav { display:none; }
+      .main-nav.open { display:block; position:absolute; top:100%; left:0; right:0; background:rgba(4,17,31,.97); border-top:1px solid var(--card-border); padding:1rem 0; }
+      .main-nav.open ul { flex-direction:column; gap:0; }
+      .main-nav.open ul li a { padding:12px 24px; display:block; }
+      .dropdown-custom { position:static; transform:none; opacity:1; visibility:visible; border:none; border-radius:0; background:rgba(15,45,82,.5); padding:0; }
+      .dropdown-custom a { padding-left:40px; }
+    }
+
+    /* PAGE HERO */
+    .page-hero { padding:140px 0 70px; position:relative; z-index:1; overflow:hidden; }
+    .page-hero::before { content:''; position:absolute; top:-150px; right:-150px; width:600px; height:600px; border-radius:50%; background:radial-gradient(circle,rgba(21,101,192,.15) 0%,transparent 70%); pointer-events:none; }
+    .page-hero::after { content:''; position:absolute; bottom:-100px; left:-100px; width:400px; height:400px; border-radius:50%; background:radial-gradient(circle,rgba(41,182,246,.08) 0%,transparent 70%); pointer-events:none; }
+
+    .breadcrumb-nav { display:flex; align-items:center; gap:8px; font-size:.8rem; color:var(--text-muted); margin-bottom:1.5rem; font-family:'Space Mono',monospace; }
+    .breadcrumb-nav a { color:var(--text-muted); }
+    .breadcrumb-nav a:hover { color:var(--accent); }
+    .breadcrumb-nav .sep { opacity:.4; }
+    .breadcrumb-nav .current { color:var(--accent); }
+
+    .capstone-badge-hero { display:inline-flex; align-items:center; gap:7px; background:linear-gradient(135deg,rgba(255,213,79,.15),rgba(255,165,0,.07)); border:1px solid rgba(255,213,79,.3); border-radius:50px; padding:6px 18px; font-size:.78rem; font-weight:700; color:var(--gold); letter-spacing:.07em; text-transform:uppercase; margin-bottom:1.4rem; }
+
+    .hero-title { font-size:clamp(2.6rem,5vw,4rem); font-weight:800; line-height:1.1; margin-bottom:.8rem; }
+    .hero-title .brand { background:linear-gradient(135deg,var(--blue-sky),var(--accent)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+    .hero-tagline { font-size:1.15rem; color:var(--text-muted); margin-bottom:2rem; max-width:620px; line-height:1.7; }
+
+    .hero-meta { display:flex; flex-wrap:wrap; gap:1.2rem; margin-bottom:2rem; }
+    .meta-pill { display:flex; align-items:center; gap:7px; background:var(--card-bg); border:1px solid var(--card-border); border-radius:50px; padding:6px 16px; font-size:.8rem; color:var(--text-main); }
+    .meta-pill span { color:var(--accent); font-size:1rem; }
+
+    .tech-stack { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:2rem; }
+    .tech-pill { background:rgba(25,118,210,.12); border:1px solid rgba(41,182,246,.2); border-radius:6px; padding:4px 12px; font-size:.78rem; font-weight:600; color:var(--blue-pale); transition:all .25s; }
+    .tech-pill:hover { background:rgba(41,182,246,.18); border-color:var(--accent); color:var(--blue-ice); transform:translateY(-2px); }
+
+    .hero-cta { display:flex; flex-wrap:wrap; gap:.9rem; }
+    .btn-gh { display:inline-flex; align-items:center; gap:7px; background:rgba(15,45,82,.7); border:1px solid rgba(41,182,246,.25); border-radius:10px; padding:11px 22px; font-size:.88rem; font-weight:600; color:var(--text-main); transition:all .3s; }
+    .btn-gh:hover { background:rgba(41,182,246,.12); border-color:var(--accent); color:var(--blue-ice); transform:translateY(-2px); }
+    .btn-primary { display:inline-flex; align-items:center; gap:7px; background:linear-gradient(135deg,var(--blue-primary),var(--blue-royal)); border:none; border-radius:10px; padding:11px 24px; font-size:.88rem; font-weight:600; color:#fff; transition:all .3s; box-shadow:0 4px 16px rgba(25,118,210,.3); }
+    .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(25,118,210,.45); color:#fff; }
+
+    /* SIDEBAR NAV */
+    .capstone-layout { display:flex; gap:2.5rem; position:relative; z-index:1; padding-bottom:80px; }
+    .sidebar { width:220px; flex-shrink:0; }
+    .sidebar-sticky { position:sticky; top:90px; }
+    .sidebar-label { font-family:'Space Mono',monospace; font-size:.65rem; letter-spacing:.16em; text-transform:uppercase; color:var(--text-muted); margin-bottom:1rem; display:block; }
+    .sidebar-nav { list-style:none; padding:0; }
+    .sidebar-nav li { margin-bottom:2px; }
+    .sidebar-nav a { display:flex; align-items:center; gap:9px; padding:8px 14px; border-radius:8px; font-size:.82rem; color:var(--text-muted); transition:all .25s; border-left:2px solid transparent; }
+    .sidebar-nav a:hover { color:var(--text-main); background:rgba(41,182,246,.07); border-left-color:rgba(41,182,246,.3); }
+    .sidebar-nav a.active { color:var(--accent); background:rgba(41,182,246,.1); border-left-color:var(--accent); font-weight:600; }
+    .sidebar-nav a .nav-num { font-family:'Space Mono',monospace; font-size:.62rem; color:inherit; opacity:.6; width:16px; flex-shrink:0; }
+
+    .capstone-content { flex:1; min-width:0; }
+
+    /* SECTIONS */
+    .cap-section { padding:70px 0 20px; }
+    .section-label { font-family:'Space Mono',monospace; font-size:.7rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); display:block; margin-bottom:10px; }
+    .section-title { font-size:clamp(1.6rem,3vw,2.2rem); font-weight:800; color:var(--text-bright); margin-bottom:1.4rem; line-height:1.2; }
+    .section-title span { color:var(--accent); }
+    .divider { width:50px; height:3px; background:linear-gradient(90deg,var(--accent),transparent); border-radius:2px; margin-bottom:1.8rem; }
+
+    /* CONTENT CARD */
+    .content-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:18px; padding:2rem; margin-bottom:1.5rem; position:relative; overflow:hidden; }
+    .content-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--blue-primary),var(--accent),transparent); }
+
+    .content-card p { font-size:.95rem; color:var(--text-muted); margin-bottom:1rem; }
+    .content-card p:last-child { margin-bottom:0; }
+    .content-card p strong { color:var(--blue-sky); font-weight:600; }
+
+    /* HIGHLIGHT BOXES */
+    .highlight-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; margin-top:1.5rem; }
+    .highlight-box { background:rgba(7,26,48,.7); border:1px solid rgba(41,182,246,.15); border-radius:14px; padding:1.2rem; }
+    .highlight-box .hb-icon { font-size:1.6rem; margin-bottom:.6rem; display:block; }
+    .highlight-box h6 { font-size:.85rem; font-weight:700; color:var(--text-bright); margin-bottom:.4rem; }
+    .highlight-box p { font-size:.8rem; color:var(--text-muted); margin:0; line-height:1.5; }
+
+    /* REQUIREMENTS LIST */
+    .req-list { list-style:none; padding:0; }
+    .req-list li { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid rgba(41,182,246,.07); font-size:.9rem; color:var(--text-muted); line-height:1.6; }
+    .req-list li:last-child { border-bottom:none; }
+    .req-list li .req-icon { flex-shrink:0; font-size:1rem; margin-top:1px; }
+    .req-list li strong { color:var(--text-bright); }
+
+    /* SPRINT TIMELINE */
+    .sprint-timeline { position:relative; padding-left:2rem; }
+    .sprint-timeline::before { content:''; position:absolute; left:0; top:6px; bottom:6px; width:2px; background:linear-gradient(180deg,var(--blue-primary),var(--accent),rgba(41,182,246,.1)); border-radius:2px; }
+    .sprint-item { position:relative; margin-bottom:1.5rem; }
+    .sprint-item::before { content:''; position:absolute; left:-2.4rem; top:6px; width:10px; height:10px; border-radius:50%; background:var(--accent); border:2px solid var(--navy-deepest); box-shadow:0 0 0 3px rgba(41,182,246,.2); }
+    .sprint-item h6 { font-size:.88rem; font-weight:700; color:var(--text-bright); margin-bottom:.3rem; }
+    .sprint-item p { font-size:.83rem; color:var(--text-muted); margin:0; line-height:1.6; }
+    .sprint-badge { display:inline-block; background:rgba(41,182,246,.1); border:1px solid rgba(41,182,246,.2); border-radius:4px; padding:1px 8px; font-size:.68rem; font-weight:700; color:var(--accent); margin-bottom:.4rem; font-family:'Space Mono',monospace; }
+
+    /* PROGRESS BAR */
+    .progress-wrap { margin-bottom:1rem; }
+    .progress-label { display:flex; justify-content:space-between; font-size:.8rem; color:var(--text-muted); margin-bottom:.4rem; }
+    .progress-label strong { color:var(--text-main); }
+    .progress-bar-outer { background:rgba(15,45,82,.8); border-radius:50px; height:8px; overflow:hidden; }
+    .progress-bar-inner { height:100%; border-radius:50px; background:linear-gradient(90deg,var(--blue-royal),var(--accent)); transition:width 1.5s ease; }
+
+    /* WIREFRAME MOCKUP AREA */
+    .wireframe-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+    .wireframe-frame { background:rgba(7,26,48,.8); border:1px solid rgba(41,182,246,.2); border-radius:14px; overflow:hidden; }
+    .wf-titlebar { background:rgba(41,182,246,.08); padding:8px 12px; display:flex; align-items:center; gap:6px; border-bottom:1px solid rgba(41,182,246,.1); }
+    .wf-dot { width:7px; height:7px; border-radius:50%; }
+    .wf-title { font-family:'Space Mono',monospace; font-size:.65rem; color:var(--text-muted); margin-left:4px; }
+    .wf-body { padding:12px; display:flex; flex-direction:column; gap:6px; }
+    .wf-bar { height:7px; border-radius:4px; background:rgba(41,182,246,.12); }
+    .wf-bar.accent { background:linear-gradient(90deg,rgba(25,118,210,.5),rgba(41,182,246,.3)); }
+    .wf-bar.w60 { width:60%; }
+    .wf-bar.w40 { width:40%; }
+    .wf-bar.w80 { width:80%; }
+    .wf-card-row { background:rgba(25,118,210,.08); border-radius:6px; padding:6px; display:flex; gap:6px; }
+    .wf-avatar { width:18px; height:18px; border-radius:50%; background:linear-gradient(135deg,var(--blue-primary),var(--accent)); flex-shrink:0; }
+    .wf-lines { flex:1; display:flex; flex-direction:column; gap:4px; }
+    .wf-line { height:5px; border-radius:3px; background:rgba(41,182,246,.15); }
+
+    /* STATUS METER */
+    .status-overview { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1rem; margin-bottom:1.5rem; }
+    .status-metric { background:rgba(7,26,48,.7); border:1px solid rgba(41,182,246,.15); border-radius:14px; padding:1.2rem; text-align:center; }
+    .status-metric .sm-value { font-family:'Space Mono',monospace; font-size:1.8rem; font-weight:700; color:var(--accent); line-height:1; margin-bottom:.3rem; }
+    .status-metric .sm-label { font-size:.76rem; color:var(--text-muted); }
+
+    /* ARCH DIAGRAM */
+    .arch-diagram { background:rgba(7,26,48,.6); border:1px solid rgba(41,182,246,.15); border-radius:16px; padding:1.8rem; }
+    .arch-layer { display:flex; align-items:center; gap:1rem; margin-bottom:1rem; }
+    .arch-layer:last-child { margin-bottom:0; }
+    .arch-label { font-family:'Space Mono',monospace; font-size:.68rem; color:var(--text-muted); width:90px; flex-shrink:0; text-align:right; letter-spacing:.06em; }
+    .arch-boxes { display:flex; gap:.6rem; flex-wrap:wrap; }
+    .arch-box { background:rgba(15,45,82,.8); border:1px solid rgba(41,182,246,.25); border-radius:8px; padding:5px 12px; font-size:.78rem; font-weight:600; color:var(--blue-pale); white-space:nowrap; }
+    .arch-box.primary { border-color:var(--accent); color:var(--accent); background:rgba(41,182,246,.08); }
+    .arch-arrow { color:rgba(41,182,246,.3); font-size:.9rem; text-align:center; margin:2px 0 6px; padding-left:90px; }
+
+    /* SCROLL TOP */
+    #scroll-top { position:fixed; bottom:30px; right:30px; width:44px; height:44px; border-radius:50%; background:var(--blue-primary); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.3rem; cursor:pointer; opacity:0; visibility:hidden; transition:all .3s; z-index:999; box-shadow:0 4px 20px rgba(25,118,210,.4); }
+    #scroll-top.show { opacity:1; visibility:visible; }
+    #scroll-top:hover { transform:translateY(-3px); }
+
+    /* FOOTER */
+    footer { background:var(--navy-dark); border-top:1px solid rgba(41,182,246,.1); padding:40px 0 24px; position:relative; z-index:1; text-align:center; }
+    .footer-brand { font-family:'Space Mono',monospace; font-size:1rem; font-weight:700; color:var(--accent); margin-bottom:.4rem; }
+    .footer-social a { width:36px; height:36px; border-radius:50%; border:1px solid rgba(41,182,246,.25); display:inline-flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:.9rem; margin:0 4px; transition:all .3s; }
+    .footer-social a:hover { background:var(--accent); border-color:var(--accent); color:#fff; transform:translateY(-3px); }
+    .footer-copy { font-size:.8rem; color:var(--text-muted); margin-top:1rem; }
+    .footer-copy a { color:var(--accent); }
+
+    /* PRELOADER */ }
+
+    @media (max-width:991px) {
+      .capstone-layout { flex-direction:column; }
+      .sidebar { width:100%; }
+      .sidebar-sticky { position:static; }
+      .sidebar-nav { display:flex; flex-wrap:wrap; gap:.4rem; }
+      .sidebar-nav a { border-left:none; border-bottom:2px solid transparent; border-radius:8px; }
+      .sidebar-nav a.active { border-bottom-color:var(--accent); }
+      .wireframe-grid { grid-template-columns:1fr 1fr; }
+    }
+    @media (max-width:575px) {
+      .wireframe-grid { grid-template-columns:1fr; }
+      .highlight-grid { grid-template-columns:1fr 1fr; }
+    }
+  
+    /* Page fade-in */
+    body { animation: pageFade .5s ease-in; }
+    @keyframes pageFade { from { opacity: 0; } to { opacity: 1; } }
+  
+    /* AOS fallback — ensure content never stays hidden if AOS is slow */
+    [data-aos] {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+
+  </style>
+</head>
+<body>
+<canvas id="particle-canvas"></canvas>
+
+  <!-- HEADER -->
+  <header id="header">
+    <div class="container">
+      <a href="index.html" class="site-name">KA<span>.</span></a>
+      <nav class="main-nav" id="main-nav">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="resume.html">Resume</a></li>
+          <li><a href="credentials.html">Credentials</a></li>
+          <li class="has-dropdown">
+            <a href="#" class="active">Portfolio ▾</a>
+            <div class="dropdown-custom">
+              <a href="work-samples.html">📁 Academic Work Samples</a>
+              <a href="capstone.html" style="color:var(--accent);">🔬 Capstone – Noveltea</a>
+              <a href="contact.html">✉️ Contact</a>
+            </div>
+          </li>
+        </ul>
+      </nav>
+      <div class="d-flex align-items-center gap-2">
+        <div class="header-social">
+          <a href="https://linkedin.com/in/karen-amadi-3a9a02252/" target="_blank" title="LinkedIn">in</a>
+          <a href="https://github.com/nyekachi" target="_blank" title="GitHub">gh</a>
+          <a href="mailto:karenamadi101@icloud.com" title="Email">@</a>
+        </div>
+        <button class="nav-toggle" id="nav-toggle">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- PAGE HERO -->
+    <div class="page-hero">
+      <div class="container" style="position:relative; z-index:1;">
+        <div class="breadcrumb-nav" data-aos="fade-down">
+          <a href="index.html">Home</a>
+          <span class="sep">/</span>
+          <a href="work-samples.html">Academic Work</a>
+          <span class="sep">/</span>
+          <span class="current">Capstone · Noveltea</span>
+        </div>
+
+        <div class="row gy-4 align-items-center">
+          <div class="col-lg-8">
+            <div class="capstone-badge-hero" data-aos="fade-up">⭐ Capstone Project · COMP3078 · 2025–2026</div>
+            <h1 class="hero-title" data-aos="fade-up" data-aos-delay="80">
+              <span class="brand">NovelTea</span><br>
+              <span style="font-size:.55em; font-weight:600; color:var(--text-muted);">Social Reading Platform</span>
+            </h1>
+            <p class="hero-tagline" data-aos="fade-up" data-aos-delay="140">
+              A sophisticated mobile networking platform that transforms solitary reading into a vibrant, community-driven experience — combining gamified literacy, real-time book clubs, and personalized recommendations.
+            </p>
+
+            <div class="hero-meta" data-aos="fade-up" data-aos-delay="180">
+              <div class="meta-pill"><span>📱</span> React Native</div>
+              <div class="meta-pill"><span>🔥</span> Firebase</div>
+              <div class="meta-pill"><span>👥</span> Team Project</div>
+              <div class="meta-pill"><span>📅</span> Fall 2025 – Winter 2026</div>
+            </div>
+
+            <div class="tech-stack" data-aos="fade-up" data-aos-delay="210">
+              <span class="tech-pill">React Native</span>
+              <span class="tech-pill">Firebase Auth</span>
+              <span class="tech-pill">Firestore</span>
+              <span class="tech-pill">Expo</span>
+              <span class="tech-pill">JavaScript</span>
+              <span class="tech-pill">Context API</span>
+              <span class="tech-pill">React Hooks</span>
+              <span class="tech-pill">NativeBase</span>
+              <span class="tech-pill">Push Notifications</span>
+            </div>
+
+            <div class="hero-cta" data-aos="fade-up" data-aos-delay="240">
+              <a href="https://github.com/MatthewMacalaladGBC/Noveltea_app" target="_blank" class="btn-gh">🐙 View on GitHub</a>
+              <a href="#project-summary" class="btn-primary">📖 Explore Project ↓</a>
+            </div>
+          </div>
+
+          <div class="col-lg-4 d-none d-lg-flex justify-content-center" data-aos="zoom-in" data-aos-delay="200">
+            <!-- Animated book/reading visual -->
+            <svg width="240" height="280" viewBox="0 0 240 280" xmlns="http://www.w3.org/2000/svg">
+              <!-- Glow -->
+              <ellipse cx="120" cy="240" rx="80" ry="20" fill="rgba(41,182,246,0.08)"/>
+              <!-- Phone body -->
+              <rect x="55" y="20" width="130" height="230" rx="22" fill="rgba(7,26,48,0.95)" stroke="rgba(41,182,246,0.4)" stroke-width="1.5"/>
+              <rect x="85" y="20" width="70" height="16" rx="8" fill="rgba(4,17,31,0.95)"/>
+              <!-- Screen -->
+              <rect x="65" y="44" width="110" height="192" rx="6" fill="rgba(12,35,64,0.9)"/>
+              <!-- App header -->
+              <rect x="65" y="44" width="110" height="28" rx="6" fill="rgba(21,101,192,0.4)"/>
+              <text x="120" y="61" text-anchor="middle" font-size="10" font-weight="700" fill="#e8f4fd" font-family="Raleway,sans-serif">NovelTea</text>
+              <!-- Book cover cards -->
+              <rect x="73" y="80" width="44" height="58" rx="5" fill="rgba(25,118,210,0.3)" stroke="rgba(41,182,246,0.25)" stroke-width="1"/>
+              <rect x="73" y="83" width="44" height="4" rx="2" fill="rgba(41,182,246,0.2)"/>
+              <rect x="73" y="91" width="35" height="3" rx="1.5" fill="rgba(41,182,246,0.15)"/>
+              <rect x="123" y="80" width="44" height="58" rx="5" fill="rgba(15,69,140,0.3)" stroke="rgba(41,182,246,0.25)" stroke-width="1"/>
+              <rect x="123" y="83" width="44" height="4" rx="2" fill="rgba(41,182,246,0.2)"/>
+              <rect x="123" y="91" width="35" height="3" rx="1.5" fill="rgba(41,182,246,0.15)"/>
+              <!-- Streak bar -->
+              <rect x="73" y="146" width="94" height="12" rx="6" fill="rgba(15,45,82,0.6)"/>
+              <rect x="73" y="146" width="72" height="12" rx="6" fill="url(#streak-grad)"/>
+              <defs>
+                <linearGradient id="streak-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#ffd54f" stop-opacity="0.9"/>
+                  <stop offset="100%" stop-color="#ff9800" stop-opacity="0.8"/>
+                </linearGradient>
+              </defs>
+              <text x="120" y="157" text-anchor="middle" font-size="7" fill="#ffd54f" font-family="monospace">🔥 5 day streak</text>
+              <!-- Chat rows -->
+              <rect x="73" y="166" width="70" height="8" rx="4" fill="rgba(41,182,246,0.12)"/>
+              <rect x="73" y="178" width="90" height="8" rx="4" fill="rgba(41,182,246,0.08)"/>
+              <rect x="73" y="190" width="60" height="8" rx="4" fill="rgba(41,182,246,0.1)"/>
+              <!-- Bottom nav -->
+              <rect x="65" y="218" width="110" height="18" rx="0" fill="rgba(21,101,192,0.15)" stroke="rgba(41,182,246,0.1)" stroke-width="1"/>
+              <text x="85"  y="230" font-size="9" text-anchor="middle" fill="rgba(41,182,246,0.5)">🏠</text>
+              <text x="110" y="230" font-size="9" text-anchor="middle" fill="#29b6f6">📚</text>
+              <text x="135" y="230" font-size="9" text-anchor="middle" fill="rgba(41,182,246,0.5)">👤</text>
+              <!-- Home indicator -->
+              <rect x="95" y="244" width="50" height="3" rx="1.5" fill="rgba(41,182,246,0.25)"/>
+              <!-- Floating elements -->
+              <circle cx="50" cy="100" r="16" fill="rgba(15,45,82,0.9)" stroke="rgba(41,182,246,0.3)" stroke-width="1">
+                <animate attributeName="cy" values="100;94;100" dur="3s" repeatCount="indefinite"/>
+              </circle>
+              <text x="50" y="104" text-anchor="middle" font-size="12">📖</text>
+              <circle cx="195" cy="160" r="16" fill="rgba(15,45,82,0.9)" stroke="rgba(41,182,246,0.3)" stroke-width="1">
+                <animate attributeName="cy" values="160;154;160" dur="4s" repeatCount="indefinite"/>
+              </circle>
+              <text x="195" y="164" text-anchor="middle" font-size="12">🔥</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAPSTONE LAYOUT: sidebar + content -->
+    <div class="container">
+      <div class="capstone-layout">
+
+        <!-- SIDEBAR NAV -->
+        <aside class="sidebar" data-aos="fade-right">
+          <div class="sidebar-sticky">
+            <span class="sidebar-label">Sections</span>
+            <ul class="sidebar-nav" id="sidebar-nav">
+              <li><a href="#project-summary"     class="active"><span class="nav-num">01</span> Project Summary</a></li>
+              <li><a href="#project-vision"              ><span class="nav-num">02</span> Project Vision</a></li>
+              <li><a href="#requirements"                ><span class="nav-num">03</span> Requirements</a></li>
+              <li><a href="#project-plan"                ><span class="nav-num">04</span> Project Plan</a></li>
+              <li><a href="#design"                      ><span class="nav-num">05</span> Design &amp; Analysis</a></li>
+              <li><a href="#wireframes"                  ><span class="nav-num">06</span> Wireframes</a></li>
+              <li><a href="#status"                      ><span class="nav-num">07</span> Status Reports</a></li>
+              <li><a href="#implementation"              ><span class="nav-num">08</span> Implementation</a></li>
+            </ul>
+          </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div class="capstone-content">
+
+          <!-- 01 PROJECT SUMMARY -->
+          <section class="cap-section" id="project-summary" data-aos="fade-up">
+            <span class="section-label">01 — Overview</span>
+            <h2 class="section-title">Project <span>Summary</span></h2>
+            <div class="divider"></div>
+            <div class="content-card">
+              <p>NovelTea is an innovative mobile application designed to transform the reading experience into a social and community-driven journey. As a specialized networking platform, it allows bibliophiles to <strong>create and manage digital book clubs</strong> where they can engage in real-time discussions.</p>
+              <p>The app incorporates a unique <strong>"reading streak" feature to gamify literacy</strong> and motivate users to maintain daily reading habits. Beyond social connectivity, NovelTea provides <strong>data-driven book recommendations</strong> tailored to individual user preferences.</p>
+              <p>The project demonstrates full-stack mobile expertise, integrating a <strong>high-performance React Native frontend</strong> with a <strong>Firebase backend</strong>. Ultimately, the repository serves as a professional-grade ecosystem that bridges the gap between solitary reading and global social interaction.</p>
+            </div>
+            <div class="highlight-grid">
+              <div class="highlight-box"><span class="hb-icon">📚</span><h6>Digital Book Clubs</h6><p>Create and manage public or private reading groups with real-time discussion threads.</p></div>
+              <div class="highlight-box"><span class="hb-icon">🔥</span><h6>Reading Streaks</h6><p>Gamified daily habit tracker to motivate consistent literacy engagement.</p></div>
+              <div class="highlight-box"><span class="hb-icon">🎯</span><h6>Smart Recommendations</h6><p>Data-driven book suggestions personalized to each user's reading history and preferences.</p></div>
+              <div class="highlight-box"><span class="hb-icon">💬</span><h6>Real-time Discussions</h6><p>Live messaging and progress sharing within book club communities.</p></div>
+            </div>
+          </section>
+
+          <!-- 02 PROJECT VISION -->
+          <section class="cap-section" id="project-vision" data-aos="fade-up">
+            <span class="section-label">02 — Vision</span>
+            <h2 class="section-title">Project <span>Vision</span></h2>
+            <div class="divider"></div>
+            <div class="content-card">
+              <p>The vision for NovelTea is to create the <strong>ultimate digital hub for book lovers</strong>, fostering a global community through shared literary interests. By centralizing social networking, habit tracking, and personalized discovery into one mobile interface, the project aims to solve the isolation often felt in traditional reading.</p>
+              <p>The core goal is to leverage <strong>gamification — such as reading streaks — to increase long-term user retention and literacy rates</strong>. Furthermore, the project envisions a seamless cross-platform experience that remains fast and responsive on both iOS and Android devices.</p>
+              <p>Through these features, NovelTea aspires to <strong>redefine how people discover new titles and interact with fellow readers</strong> in the digital age.</p>
+            </div>
+            <div class="highlight-grid">
+              <div class="highlight-box"><span class="hb-icon">🌍</span><h6>Global Community</h6><p>A worldwide ecosystem connecting book lovers across platforms and borders.</p></div>
+              <div class="highlight-box"><span class="hb-icon">📈</span><h6>Increased Literacy</h6><p>Gamification mechanics designed to sustain daily reading habits long-term.</p></div>
+              <div class="highlight-box"><span class="hb-icon">⚡</span><h6>Cross-Platform</h6><p>Seamless, high-performance experience on both iOS and Android via React Native.</p></div>
+              <div class="highlight-box"><span class="hb-icon">🔍</span><h6>Smart Discovery</h6><p>Personalized title discovery that evolves with each user's reading journey.</p></div>
+            </div>
+          </section>
+
+          <!-- 03 REQUIREMENTS -->
+          <section class="cap-section" id="requirements" data-aos="fade-up">
+            <span class="section-label">03 — Requirements</span>
+            <h2 class="section-title">Project / Business <span>Requirements</span></h2>
+            <div class="divider"></div>
+            <div class="content-card">
+              <p>The project requirements focus on delivering a <strong>high-performance social ecosystem</strong> with secure user authentication managed via Firebase Auth.</p>
+              <ul class="req-list" style="margin-top:1rem;">
+                <li><span class="req-icon">🔐</span><span><strong>Secure Authentication</strong> — User authentication and session management via Firebase Auth with protected club privacy settings.</span></li>
+                <li><span class="req-icon">📚</span><span><strong>Book Club Functionality</strong> — Users can join or host public and private book clubs to facilitate real-time discussions.</span></li>
+                <li><span class="req-icon">🔥</span><span><strong>Reading Streak Tracking</strong> — Accurate daily reading progress tracking with robust state management to maintain user streaks persistently across sessions.</span></li>
+                <li><span class="req-icon">🎯</span><span><strong>Recommendation Engine</strong> — Discovery logic offering curated book recommendations based on community trends and individual user data.</span></li>
+                <li><span class="req-icon">⚡</span><span><strong>NoSQL Real-time Database</strong> — Firestore database ensuring real-time updates and low-latency interactions across the network.</span></li>
+                <li><span class="req-icon">📱</span><span><strong>Cross-Platform Support</strong> — Responsive experience across iOS and Android, meeting the high standards of a capstone-level social networking platform.</span></li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- 04 PROJECT PLAN -->
+          <section class="cap-section" id="project-plan" data-aos="fade-up">
+            <span class="section-label">04 — Planning</span>
+            <h2 class="section-title">Project <span>Plan</span></h2>
+            <div class="divider"></div>
+            <div class="content-card" style="margin-bottom:1.5rem;">
+              <p>The Project Plan outlines a <strong>structured development lifecycle spanning multiple sprints</strong> to move NovelTea from concept to final delivery. The schedule prioritizes the integration of the React Native UI with essential Firebase services — Firestore and Authentication — with regular team meetings to address technical hurdles.</p>
+              <p><strong>Risk management</strong> is a core component of the plan, with specific time allocated for testing the efficiency of real-time data syncs.</p>
+            </div>
+            <div class="sprint-timeline">
+              <div class="sprint-item">
+                <span class="sprint-badge">Sprint 1–2</span>
+                <h6>Project Foundation &amp; Baseline Plan</h6>
+                <p>Initial project setup, requirements gathering, and completion of the baseline project plan. Team roles and repository structure established.</p>
+              </div>
+              <div class="sprint-item">
+                <span class="sprint-badge">Sprint 3–4</span>
+                <h6>Core Architecture &amp; Firebase Integration</h6>
+                <p>React Native scaffolding, Firebase project configuration, and integration of Firestore and Firebase Authentication modules.</p>
+              </div>
+              <div class="sprint-item">
+                <span class="sprint-badge">Sprint 5</span>
+                <h6>Core Feature Development</h6>
+                <p>Implementation of book club creation, real-time discussion threads, and reading streak tracking logic with persistent state management.</p>
+              </div>
+              <div class="sprint-item">
+                <span class="sprint-badge">Sprint 6</span>
+                <h6>Iterative Refinement &amp; Recommendation Engine</h6>
+                <p>Integration of personalized recommendation logic, real-time sync performance optimization, and UI polish across all core screens.</p>
+              </div>
+              <div class="sprint-item">
+                <span class="sprint-badge">Sprint 7–8</span>
+                <h6>Testing, Bug Fixes &amp; Final Delivery</h6>
+                <p>Cross-platform testing on iOS and Android, final UI polish, bug resolution, and preparation of all capstone deliverables.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 05 DESIGN & ANALYSIS -->
+          <section class="cap-section" id="design" data-aos="fade-up">
+            <span class="section-label">05 — Architecture</span>
+            <h2 class="section-title">Requirements Analysis <span>&amp; Design</span></h2>
+            <div class="divider"></div>
+            <div class="content-card" style="margin-bottom:1.5rem;">
+              <p>The design of NovelTea utilizes a <strong>Declarative UI approach within the React Native framework</strong> to provide a smooth and responsive user experience. Analysis indicated that a NoSQL architecture was necessary to handle the dynamic nature of book club discussions and real-time social updates.</p>
+              <p>The system's logic is designed around <strong>React Hooks and the Context API</strong> for efficient state management of user reading streaks. To maintain a modern aesthetic, the UI incorporates frameworks like <strong>NativeBase or Styled Components</strong>, ensuring high-quality visuals on various screen sizes.</p>
+              <p>Extensive analysis was conducted to ensure the <strong>recommendation engine effectively processes user data</strong> to provide meaningful literary suggestions.</p>
+            </div>
+
+            <!-- Architecture diagram -->
+            <div class="arch-diagram">
+              <p style="font-family:'Space Mono',monospace; font-size:.68rem; color:var(--text-muted); letter-spacing:.12em; text-transform:uppercase; margin-bottom:1.4rem;">System Architecture</p>
+              <div class="arch-layer">
+                <span class="arch-label">Frontend</span>
+                <div class="arch-boxes">
+                  <span class="arch-box primary">React Native</span>
+                  <span class="arch-box primary">Expo</span>
+                  <span class="arch-box">Context API</span>
+                  <span class="arch-box">React Hooks</span>
+                  <span class="arch-box">NativeBase</span>
+                </div>
+              </div>
+              <div class="arch-arrow">↕</div>
+              <div class="arch-layer">
+                <span class="arch-label">Auth Layer</span>
+                <div class="arch-boxes">
+                  <span class="arch-box primary">Firebase Auth</span>
+                  <span class="arch-box">JWT Tokens</span>
+                  <span class="arch-box">Club Privacy</span>
+                </div>
+              </div>
+              <div class="arch-arrow">↕</div>
+              <div class="arch-layer">
+                <span class="arch-label">Backend</span>
+                <div class="arch-boxes">
+                  <span class="arch-box primary">Firestore (NoSQL)</span>
+                  <span class="arch-box">Real-time Listeners</span>
+                  <span class="arch-box">Push Notifications</span>
+                </div>
+              </div>
+              <div class="arch-arrow">↕</div>
+              <div class="arch-layer">
+                <span class="arch-label">Features</span>
+                <div class="arch-boxes">
+                  <span class="arch-box">Book Clubs</span>
+                  <span class="arch-box">Streak Engine</span>
+                  <span class="arch-box">Rec Engine</span>
+                  <span class="arch-box">Chat Module</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 06 WIREFRAMES -->
+          <section class="cap-section" id="wireframes" data-aos="fade-up">
+            <span class="section-label">06 — UI Design</span>
+            <h2 class="section-title">Wireframes <span>&amp; Mockups</span></h2>
+            <div class="divider"></div>
+            <div class="content-card" style="margin-bottom:1.5rem;">
+              <p>The project's visual design started with <strong>comprehensive wireframes</strong> that mapped out the user journey from login to book club participation. These mockups focused on a clean, intuitive interface that highlights community interaction and daily reading goals.</p>
+              <p>The design specifically prioritizes a <strong>"discovery" feed</strong> where users can easily view recommendations and trending books. Visual indicators for reading streaks were designed to be <strong>prominent and motivating</strong>, encouraging consistent daily engagement.</p>
+              <p><strong>High-fidelity mockups</strong> were created to ensure the brand identity of NovelTea felt welcoming and sophisticated for a literary audience, serving as the blueprint for the React Native development phase.</p>
+            </div>
+
+            <!-- Wireframe mockup representations -->
+            <div class="wireframe-grid">
+              <div class="wireframe-frame">
+                <div class="wf-titlebar">
+                  <div class="wf-dot" style="background:#ff5f57;"></div>
+                  <div class="wf-dot" style="background:#febc2e;"></div>
+                  <div class="wf-dot" style="background:#28c840;"></div>
+                  <span class="wf-title">Home Feed</span>
+                </div>
+                <div class="wf-body">
+                  <div class="wf-bar accent w80"></div>
+                  <div class="wf-bar w60"></div>
+                  <div style="height:4px;"></div>
+                  <div class="wf-card-row"><div class="wf-avatar"></div><div class="wf-lines"><div class="wf-line" style="width:90%;"></div><div class="wf-line" style="width:60%;"></div></div></div>
+                  <div class="wf-card-row"><div class="wf-avatar" style="background:linear-gradient(135deg,#90caf9,#1565c0);"></div><div class="wf-lines"><div class="wf-line" style="width:80%;"></div><div class="wf-line" style="width:50%;"></div></div></div>
+                  <div style="height:4px;"></div>
+                  <div class="wf-bar w80"></div>
+                  <div class="wf-bar w40"></div>
+                </div>
+              </div>
+
+              <div class="wireframe-frame">
+                <div class="wf-titlebar">
+                  <div class="wf-dot" style="background:#ff5f57;"></div>
+                  <div class="wf-dot" style="background:#febc2e;"></div>
+                  <div class="wf-dot" style="background:#28c840;"></div>
+                  <span class="wf-title">Reading Streak</span>
+                </div>
+                <div class="wf-body">
+                  <div class="wf-bar accent w60" style="height:10px; border-radius:5px;"></div>
+                  <div style="display:flex; gap:4px; margin:4px 0;">
+                    <div style="width:14px; height:14px; border-radius:3px; background:rgba(255,213,79,.5);"></div>
+                    <div style="width:14px; height:14px; border-radius:3px; background:rgba(255,213,79,.5);"></div>
+                    <div style="width:14px; height:14px; border-radius:3px; background:rgba(255,213,79,.5);"></div>
+                    <div style="width:14px; height:14px; border-radius:3px; background:rgba(255,213,79,.5);"></div>
+                    <div style="width:14px; height:14px; border-radius:3px; background:rgba(41,182,246,.15);"></div>
+                    <div style="width:14px; height:14px; border-radius:3px; background:rgba(41,182,246,.15);"></div>
+                    <div style="width:14px; height:14px; border-radius:3px; background:rgba(41,182,246,.15);"></div>
+                  </div>
+                  <div class="wf-bar w80"></div>
+                  <div class="wf-bar w60"></div>
+                  <div class="wf-bar accent w40" style="margin-top:4px;"></div>
+                </div>
+              </div>
+
+              <div class="wireframe-frame">
+                <div class="wf-titlebar">
+                  <div class="wf-dot" style="background:#ff5f57;"></div>
+                  <div class="wf-dot" style="background:#febc2e;"></div>
+                  <div class="wf-dot" style="background:#28c840;"></div>
+                  <span class="wf-title">Discovery</span>
+                </div>
+                <div class="wf-body">
+                  <div class="wf-bar accent w80"></div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; margin:4px 0;">
+                    <div style="height:36px; background:rgba(25,118,210,.15); border-radius:4px;"></div>
+                    <div style="height:36px; background:rgba(25,118,210,.15); border-radius:4px;"></div>
+                    <div style="height:36px; background:rgba(25,118,210,.1); border-radius:4px;"></div>
+                    <div style="height:36px; background:rgba(25,118,210,.1); border-radius:4px;"></div>
+                  </div>
+                  <div class="wf-bar w60"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 07 STATUS REPORTS -->
+          <section class="cap-section" id="status" data-aos="fade-up">
+            <span class="section-label">07 — Progress</span>
+            <h2 class="section-title">Status <span>Reports</span></h2>
+            <div class="divider"></div>
+
+            <div class="status-overview">
+              <div class="status-metric"><div class="sm-value">75%</div><div class="sm-label">Deliverables Complete</div></div>
+              <div class="status-metric"><div class="sm-value">✅</div><div class="sm-label">Social Features Stable</div></div>
+              <div class="status-metric"><div class="sm-value">✅</div><div class="sm-label">Firebase Backend</div></div>
+              <div class="status-metric"><div class="sm-value">🔄</div><div class="sm-label">UI Polish &amp; Bug Fixes</div></div>
+            </div>
+
+            <div class="content-card">
+              <p>The Status Reports indicate <strong>consistent progress throughout the term</strong>, with the project currently meeting its major technical milestones. Recent reports highlight the successful implementation of core social features and the <strong>stabilization of the Firebase backend</strong>.</p>
+              <p>Challenges addressed in these updates include <strong>optimizing the real-time performance</strong> of the book club discussion modules. The team has completed approximately <strong>75% of the planned deliverables</strong>, with upcoming tasks focused on final UI polishing and bug fixes.</p>
+              <p>Status updates also track the attendance and contributions of team members during Sprint meetings to ensure high accountability. Overall, the project is currently in a <strong>strong position for a successful terminal launch</strong>.</p>
+            </div>
+
+            <!-- Progress bars -->
+            <div class="content-card">
+              <p style="font-family:'Space Mono',monospace; font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--text-muted); margin-bottom:1.2rem;">Feature Completion</p>
+              <div class="progress-wrap">
+                <div class="progress-label"><strong>Firebase Authentication &amp; Security</strong><span>100%</span></div>
+                <div class="progress-bar-outer"><div class="progress-bar-inner" style="width:100%;"></div></div>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-label"><strong>Book Club Creation &amp; Management</strong><span>95%</span></div>
+                <div class="progress-bar-outer"><div class="progress-bar-inner" style="width:95%;"></div></div>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-label"><strong>Reading Streak Engine</strong><span>90%</span></div>
+                <div class="progress-bar-outer"><div class="progress-bar-inner" style="width:90%;"></div></div>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-label"><strong>Real-time Discussion Modules</strong><span>85%</span></div>
+                <div class="progress-bar-outer"><div class="progress-bar-inner" style="width:85%;"></div></div>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-label"><strong>Recommendation Engine</strong><span>70%</span></div>
+                <div class="progress-bar-outer"><div class="progress-bar-inner" style="width:70%;"></div></div>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-label"><strong>UI Polish &amp; Cross-Platform Testing</strong><span>60%</span></div>
+                <div class="progress-bar-outer"><div class="progress-bar-inner" style="width:60%;"></div></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 08 SYSTEM IMPLEMENTATION -->
+          <section class="cap-section" id="implementation" data-aos="fade-up">
+            <span class="section-label">08 — Implementation</span>
+            <h2 class="section-title">System <span>Implementation</span></h2>
+            <div class="divider"></div>
+            <div class="content-card">
+              <p>The implementation phase of NovelTea involves a <strong>full-stack deployment using React Native for the mobile frontend and Google Firebase for backend services</strong>. Developers utilized <strong>Firestore to manage real-time database operations</strong>, allowing book club members to see updates and messages instantly.</p>
+              <p>Security is implemented through <strong>Firebase Authentication</strong>, ensuring that all user data and club privacy settings are strictly maintained. The <strong>reading streak logic is built into the application's core state management</strong>, providing persistent tracking across sessions.</p>
+              <p>Final integration steps involve <strong>optimizing the app for high-fidelity performance on both iOS and Android</strong> to ensure platform-agnostic accessibility. This complete implementation results in a professional, scalable social networking app ready for community use.</p>
+            </div>
+
+            <div class="highlight-grid">
+              <div class="highlight-box"><span class="hb-icon">⚡</span><h6>Firestore Real-time</h6><p>NoSQL database with live listeners ensuring instant updates across all book club members.</p></div>
+              <div class="highlight-box"><span class="hb-icon">🔐</span><h6>Firebase Auth</h6><p>Secure user authentication and club privacy enforcement across all sessions.</p></div>
+              <div class="highlight-box"><span class="hb-icon">🔄</span><h6>State Persistence</h6><p>Reading streak logic integrated at the core state level for cross-session tracking.</p></div>
+              <div class="highlight-box"><span class="hb-icon">📱</span><h6>Cross-Platform</h6><p>Optimized for high-fidelity performance on both iOS and Android devices.</p></div>
+            </div>
+
+            <div style="margin-top:2rem; text-align:center;">
+              <a href="https://github.com/MatthewMacalaladGBC/Noveltea_app" target="_blank" class="btn-gh" style="margin-right:1rem;">🐙 View Full Repository</a>
+              <a href="work-samples.html" class="btn-primary">← Back to Work Samples</a>
+            </div>
+          </section>
+
+        </div><!-- end capstone-content -->
+      </div><!-- end capstone-layout -->
+    </div><!-- end container -->
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-brand">KA<span style="color:var(--blue-ice);">.</span></div>
+      <p style="font-size:.82rem; color:var(--text-muted); margin-bottom:.8rem;">Karen Amadi · COMP3078 Portfolio Development</p>
+      <div class="footer-social">
+        <a href="https://linkedin.com/in/karen-amadi-3a9a02252/" target="_blank">in</a>
+        <a href="https://github.com/nyekachi" target="_blank">gh</a>
+        <a href="mailto:karenamadi101@icloud.com">@</a>
+      </div>
+      <p class="footer-copy">&copy; 2026 Karen Amadi · All Rights Reserved · Built with the <a href="https://bootstrapmade.com/" target="_blank">FolioOne</a> template</p>
+    </div>
+  </footer>
+
+  <div id="scroll-top">↑</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ── Preloader ── */
+    
+
+    /* ── Particle Canvas ── */
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles = [];
+    const COLORS = ['#1976d2','#2196f3','#42a5f5','#90caf9','#29b6f6'];
+    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    function Particle() {
+      this.x = Math.random()*W; this.y = Math.random()*H;
+      this.r = Math.random()*1.5+0.4;
+      this.color = COLORS[Math.floor(Math.random()*COLORS.length)];
+      this.speedX = (Math.random()-.5)*.3; this.speedY = (Math.random()-.5)*.3;
+      this.alpha = Math.random()*.4+.1;
+    }
+    function initParticles() {
+      particles = [];
+      const count = Math.min(Math.floor((W*H)/22000), 70);
+      for (let i = 0; i < count; i++) particles.push(new Particle());
+    }
+    function animate() {
+      ctx.clearRect(0,0,W,H);
+      for (let i=0;i<particles.length;i++) for (let j=i+1;j<particles.length;j++) {
+        const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y, d=Math.sqrt(dx*dx+dy*dy);
+        if(d<110) { ctx.beginPath(); ctx.strokeStyle=`rgba(33,150,243,${.06*(1-d/110)})`; ctx.lineWidth=.5; ctx.moveTo(particles[i].x,particles[i].y); ctx.lineTo(particles[j].x,particles[j].y); ctx.stroke(); }
+      }
+      particles.forEach(p => {
+        p.x+=p.speedX; p.y+=p.speedY;
+        if(p.x<0)p.x=W; if(p.x>W)p.x=0; if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle=p.color; ctx.globalAlpha=p.alpha; ctx.fill(); ctx.globalAlpha=1;
+      });
+      requestAnimationFrame(animate);
+    }
+    window.addEventListener('resize',()=>{resize();initParticles();});
+    resize(); initParticles(); animate();
+
+    /* ── AOS ── */
+    AOS.init({ duration:700, easing:'ease-out-cubic', once:true });
+
+    /* ── Sticky header ── */
+    const header = document.getElementById('header');
+    const scrollBtn = document.getElementById('scroll-top');
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 60);
+      scrollBtn.classList.toggle('show', window.scrollY > 300);
+
+      // Active sidebar link based on scroll position
+      const sections = ['project-summary','project-vision','requirements','project-plan','design','wireframes','status','implementation'];
+      let current = sections[0];
+      sections.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && window.scrollY >= el.offsetTop - 160) current = id;
+      });
+      document.querySelectorAll('#sidebar-nav a').forEach(a => {
+        a.classList.remove('active');
+        if (a.getAttribute('href') === `#${current}`) a.classList.add('active');
+      });
+    }, { passive:true });
+    scrollBtn.addEventListener('click', () => window.scrollTo({top:0,behavior:'smooth'}));
+
+    /* ── Mobile nav ── */
+    const toggle = document.getElementById('nav-toggle');
+    const nav = document.getElementById('main-nav');
+    toggle.addEventListener('click', () => nav.classList.toggle('open'));
+
+    /* ── Smooth scroll for sidebar links ── */
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const t = document.querySelector(a.getAttribute('href'));
+        if (t) { e.preventDefault(); t.scrollIntoView({behavior:'smooth',block:'start'}); }
+      });
+    });
+
+    /* ── Animate progress bars on scroll ── */
+    const bars = document.querySelectorAll('.progress-bar-inner');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const bar = entry.target;
+          const w = bar.style.width;
+          bar.style.width = '0%';
+          setTimeout(

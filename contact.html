@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Contact — Karen Amadi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <style>
+    :root{--navy-deepest:#04111f;--navy-dark:#071a30;--navy-mid:#0c2340;--navy-surface:#0f2d52;--blue-royal:#1565c0;--blue-primary:#1976d2;--blue-medium:#2196f3;--blue-sky:#42a5f5;--blue-pale:#90caf9;--blue-ice:#bbdefb;--text-bright:#e8f4fd;--text-main:#b0d4f0;--text-muted:#6a9fc4;--accent:#29b6f6;--card-bg:rgba(15,45,82,0.65);--card-border:rgba(41,182,246,0.18);}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'Poppins',sans-serif;background:var(--navy-deepest);color:var(--text-main);overflow-x:hidden;}
+    h1,h2,h3,h4,h5,h6{font-family:'Raleway',sans-serif;color:var(--text-bright);}
+    a{color:var(--accent);text-decoration:none;transition:color .3s;} a:hover{color:var(--blue-ice);}
+    #particle-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.35;}
+    #header{position:fixed;top:0;left:0;right:0;z-index:1000;padding:14px 0;transition:background .4s,box-shadow .4s;}
+    #header.scrolled{background:rgba(4,17,31,.93);backdrop-filter:blur(14px);box-shadow:0 2px 30px rgba(0,0,0,.5);}
+    #header .container{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;}
+    .site-name{font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--accent);letter-spacing:.05em;}
+    .site-name span{color:var(--blue-ice);}
+    nav ul{list-style:none;display:flex;gap:2rem;align-items:center;}
+    nav ul li a{font-size:.83rem;font-weight:500;color:var(--text-main);letter-spacing:.04em;text-transform:uppercase;padding:4px 0;position:relative;transition:color .3s;}
+    nav ul li a::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:2px;background:var(--accent);border-radius:2px;transition:width .3s ease;}
+    nav ul li a:hover,nav ul li a.active{color:var(--blue-ice);} nav ul li a:hover::after,nav ul li a.active::after{width:100%;}
+    nav ul li.has-dropdown{position:relative;}
+    .dropdown-custom{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%) translateY(8px);background:rgba(7,20,40,.97);border:1px solid var(--card-border);border-radius:12px;padding:10px 0;min-width:210px;opacity:0;visibility:hidden;transition:opacity .25s,transform .25s,visibility .25s;backdrop-filter:blur(12px);z-index:100;}
+    nav ul li.has-dropdown:hover .dropdown-custom{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0);}
+    .dropdown-custom a{display:block;padding:9px 20px;font-size:.82rem;color:var(--text-main);transition:background .2s,color .2s,padding-left .2s;}
+    .dropdown-custom a:hover{background:rgba(41,182,246,.1);color:var(--blue-ice);padding-left:28px;}
+    .header-social a{width:34px;height:34px;border:1px solid rgba(41,182,246,.3);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:.82rem;margin-left:8px;transition:all .3s;}
+    .header-social a:hover{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-2px);}
+    .nav-toggle{display:none;background:none;border:1px solid rgba(41,182,246,.3);color:var(--text-main);font-size:1.3rem;padding:4px 10px;border-radius:6px;cursor:pointer;}
+    @media(max-width:991px){.nav-toggle{display:block;}.main-nav{display:none;}.main-nav.open{display:block;position:absolute;top:100%;left:0;right:0;background:rgba(4,17,31,.97);border-top:1px solid var(--card-border);padding:1rem 0;}.main-nav.open ul{flex-direction:column;gap:0;}.main-nav.open ul li a{padding:12px 24px;display:block;}.dropdown-custom{position:static;transform:none;opacity:1;visibility:visible;border:none;border-radius:0;background:rgba(15,45,82,.5);padding:0;}.dropdown-custom a{padding-left:40px;}}
+    .page-hero{padding:140px 0 60px;position:relative;z-index:1;min-height:280px;}
+    .breadcrumb-nav{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--text-muted);margin-bottom:1.5rem;font-family:'Space Mono',monospace;}
+    .breadcrumb-nav a{color:var(--text-muted);} .breadcrumb-nav a:hover{color:var(--accent);}
+    .breadcrumb-nav .sep{opacity:.4;} .breadcrumb-nav .current{color:var(--accent);}
+    .page-label{font-family:'Space Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:12px;}
+    .page-title{font-size:clamp(2rem,4vw,3rem);font-weight:800;color:var(--text-bright);margin-bottom:1rem;}
+    .page-title span{color:var(--accent);}
+    .section-pad{padding:40px 0 80px;position:relative;z-index:1;}
+    /* CONTACT CARDS */
+    .contact-info-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;padding:2rem;height:100%;}
+    .contact-info-card h4{font-size:1.1rem;font-weight:700;margin-bottom:1.5rem;}
+    .contact-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid rgba(41,182,246,.08);}
+    .contact-row:last-child{border-bottom:none;}
+    .contact-icon-box{width:42px;height:42px;border-radius:12px;background:rgba(41,182,246,.1);border:1px solid rgba(41,182,246,.2);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;transition:background .3s,transform .3s;}
+    .contact-row:hover .contact-icon-box{background:rgba(41,182,246,.2);transform:scale(1.1);}
+    .contact-row .cr-label{font-size:.7rem;color:var(--text-muted);display:block;margin-bottom:2px;}
+    .contact-row .cr-value{font-size:.85rem;font-weight:600;color:var(--text-main);}
+    .contact-row .cr-value a{color:var(--text-main);} .contact-row .cr-value a:hover{color:var(--accent);}
+    .social-links-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1.5rem;}
+    .social-btn{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(7,26,48,.6);border:1px solid var(--card-border);border-radius:12px;transition:all .3s;font-size:.85rem;font-weight:600;color:var(--text-main);}
+    .social-btn:hover{background:rgba(41,182,246,.1);border-color:var(--accent);color:var(--blue-ice);transform:translateY(-2px);}
+    .social-btn .sb-icon{font-size:1.1rem;}
+    /* FORM */
+    .form-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;padding:2rem;position:relative;overflow:hidden;}
+    .form-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue-primary),var(--accent),transparent);}
+    .form-group{margin-bottom:1.4rem;}
+    .form-label{font-size:.8rem;font-weight:600;color:var(--text-muted);letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:.5rem;font-family:'Space Mono',monospace;}
+    .form-input,.form-textarea{width:100%;background:rgba(7,26,48,.7);border:1px solid rgba(41,182,246,.2);border-radius:10px;padding:12px 16px;font-size:.9rem;color:var(--text-main);font-family:'Poppins',sans-serif;transition:border-color .3s,box-shadow .3s;outline:none;}
+    .form-input:focus,.form-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(41,182,246,.1);}
+    .form-input::placeholder,.form-textarea::placeholder{color:rgba(106,159,196,.5);}
+    .form-textarea{min-height:140px;resize:vertical;}
+    .btn-submit{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--blue-primary),var(--blue-royal));color:#fff;border:none;border-radius:50px;padding:13px 36px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .3s;box-shadow:0 4px 20px rgba(25,118,210,.35);font-family:'Poppins',sans-serif;}
+    .btn-submit:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(25,118,210,.5);}
+    .form-success{display:none;background:rgba(34,168,128,.1);border:1px solid rgba(34,168,128,.3);border-radius:12px;padding:1rem 1.5rem;text-align:center;color:#66dab7;font-size:.9rem;margin-top:1rem;}
+    #scroll-top{position:fixed;bottom:30px;right:30px;width:44px;height:44px;border-radius:50%;background:var(--blue-primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:pointer;opacity:0;visibility:hidden;transition:all .3s;z-index:999;box-shadow:0 4px 20px rgba(25,118,210,.4);}
+    #scroll-top.show{opacity:1;visibility:visible;}
+    footer{background:var(--navy-dark);border-top:1px solid rgba(41,182,246,.1);padding:40px 0 24px;position:relative;z-index:1;text-align:center;}
+    .footer-brand{font-family:'Space Mono',monospace;font-size:1rem;font-weight:700;color:var(--accent);margin-bottom:.4rem;}
+    .footer-social a{width:36px;height:36px;border-radius:50%;border:1px solid rgba(41,182,246,.25);display:inline-flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:.85rem;margin:0 4px;transition:all .3s;}
+    .footer-social a:hover{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-3px);}
+    .footer-copy{font-size:.8rem;color:var(--text-muted);margin-top:1rem;}}
+  
+    /* Page fade-in */
+    body { animation: pageFade .5s ease-in; }
+    @keyframes pageFade { from { opacity: 0; } to { opacity: 1; } }
+  
+    /* AOS fallback — ensure content never stays hidden if AOS is slow */
+    [data-aos] {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+
+  </style>
+</head>
+<body>
+<canvas id="particle-canvas"></canvas>
+
+  <header id="header">
+    <div class="container">
+      <a href="index.html" class="site-name">KA<span>.</span></a>
+      <nav class="main-nav" id="main-nav">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="resume.html">Resume</a></li>
+          <li><a href="credentials.html">Credentials</a></li>
+          <li class="has-dropdown"><a href="#">Portfolio ▾</a>
+            <div class="dropdown-custom">
+              <a href="work-samples.html">📁 Work Samples</a>
+              <a href="capstone.html">🔬 Capstone – Noveltea</a>
+              <a href="contact.html" style="color:var(--accent);">✉️ Contact</a>
+            </div>
+          </li>
+        </ul>
+      </nav>
+      <div class="d-flex align-items-center gap-2">
+        <div class="header-social">
+          <a href="https://linkedin.com/in/karen-amadi-3a9a02252/" target="_blank">in</a>
+          <a href="https://github.com/nyekachi" target="_blank">gh</a>
+          <a href="mailto:karenamadi101@icloud.com">@</a>
+        </div>
+        <button class="nav-toggle" id="nav-toggle">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main style="position:relative; z-index:1;">
+    <div class="page-hero">
+      <div class="container">
+        <div class="breadcrumb-nav" data-aos="fade-down"><a href="index.html">Home</a><span class="sep">/</span><span class="current">Contact</span></div>
+        <span class="page-label" data-aos="fade-up">Get In Touch</span>
+        <h1 class="page-title" data-aos="fade-up" data-aos-delay="80">Let's <span>Connect</span></h1>
+        <p style="font-size:1rem;color:var(--text-muted);max-width:520px;line-height:1.8;" data-aos="fade-up" data-aos-delay="140">Whether you're a recruiter, collaborator, or fellow developer — feel free to reach out. I'm open to opportunities and conversations.</p>
+      </div>
+    </div>
+
+    <section class="section-pad">
+      <div class="container">
+        <div class="row gy-4">
+
+          <!-- LEFT: Contact Info -->
+          <div class="col-lg-4" data-aos="fade-right">
+            <div class="contact-info-card">
+              <h4>Contact Info</h4>
+              <div class="contact-row">
+                <div class="contact-icon-box">✉️</div>
+                <div><span class="cr-label">Email</span><div class="cr-value"><a href="mailto:karenamadi101@icloud.com">karenamadi101@icloud.com</a></div></div>
+              </div>
+              <div class="contact-row">
+                <div class="contact-icon-box">🐙</div>
+                <div><span class="cr-label">GitHub</span><div class="cr-value"><a href="https://github.com/nyekachi" target="_blank">github.com/nyekachi</a></div></div>
+              </div>
+              <div class="contact-row">
+                <div class="contact-icon-box">💼</div>
+                <div><span class="cr-label">LinkedIn</span><div class="cr-value"><a href="https://linkedin.com/in/karen-amadi-3a9a02252/" target="_blank">karen-amadi-3a9a02252</a></div></div>
+              </div>
+              <div class="contact-row">
+                <div class="contact-icon-box">🏫</div>
+                <div><span class="cr-label">Institution</span><div class="cr-value">George Brown College</div></div>
+              </div>
+              <div class="contact-row">
+                <div class="contact-icon-box">📍</div>
+                <div><span class="cr-label">Location</span><div class="cr-value">Toronto, ON, Canada</div></div>
+              </div>
+
+              <div class="social-links-grid" style="margin-top:1.8rem;">
+                <a href="https://linkedin.com/in/karen-amadi-3a9a02252/" target="_blank" class="social-btn"><span class="sb-icon">💼</span>LinkedIn</a>
+                <a href="https://github.com/nyekachi" target="_blank" class="social-btn"><span class="sb-icon">🐙</span>GitHub</a>
+                <a href="mailto:karenamadi101@icloud.com" class="social-btn"><span class="sb-icon">✉️</span>Email</a>
+                <a href="resume.html" class="social-btn"><span class="sb-icon">📄</span>Resume</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Contact Form -->
+          <div class="col-lg-8" data-aos="fade-left">
+            <div class="form-card">
+              <h4 style="margin-bottom:1.8rem;">Send a Message</h4>
+              <!--
+                HOW TO MAKE THIS FORM SEND EMAILS:
+                Option 1 (easiest, free): Sign up at https://formspree.io
+                  - Create a form, get your endpoint like https://formspree.io/f/yourcode
+                  - Change the form action below to that URL
+                Option 2: Use EmailJS (https://emailjs.com) — no backend needed
+                Option 3: When deployed on a server, use a PHP mailer
+              -->
+              <form id="contact-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" onsubmit="handleSubmit(event)">
+                <div class="row gy-3">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">Your Name</label>
+                      <input type="text" name="name" class="form-input" placeholder="John Smith" required>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="form-label">Email Address</label>
+                      <input type="email" name="email" class="form-input" placeholder="you@example.com" required>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="form-group">
+                      <label class="form-label">Subject</label>
+                      <input type="text" name="subject" class="form-input" placeholder="Recruitment opportunity / Collaboration / Question">
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="form-group" style="margin-bottom:0;">
+                      <label class="form-label">Message</label>
+                      <textarea name="message" class="form-textarea" placeholder="Hi Karen, I wanted to reach out about..." required></textarea>
+                    </div>
+                  </div>
+                </div>
+                <div style="margin-top:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+                  <button type="submit" class="btn-submit">✉️ Send Message</button>
+                  <p style="font-size:.78rem;color:var(--text-muted);">Or email directly: <a href="mailto:karenamadi101@icloud.com">karenamadi101@icloud.com</a></p>
+                </div>
+                <div class="form-success" id="form-success">✅ Message sent! I'll get back to you soon.</div>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-brand">KA<span style="color:var(--blue-ice);">.</span></div>
+      <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:.8rem;">Karen Amadi · COMP3078 Portfolio</p>
+      <div class="footer-social">
+        <a href="https://linkedin.com/in/karen-amadi-3a9a02252/" target="_blank">in</a>
+        <a href="https://github.com/nyekachi" target="_blank">gh</a>
+        <a href="mailto:karenamadi101@icloud.com">@</a>
+      </div>
+      <p class="footer-copy">&copy; 2026 Karen Amadi · All Rights Reserved</p>
+    </div>
+  </footer>
+  <div id="scroll-top">↑</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+  <script>
+  (() => {
+    'use strict';
+    
+    const canvas=document.getElementById('particle-canvas'),ctx=canvas.getContext('2d');
+    let W,H,particles=[];
+    const COLORS=['#1976d2','#2196f3','#42a5f5','#90caf9','#29b6f6'];
+    function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+    function Particle(){this.x=Math.random()*W;this.y=Math.random()*H;this.r=Math.random()*1.5+.4;this.color=COLORS[Math.floor(Math.random()*COLORS.length)];this.speedX=(Math.random()-.5)*.3;this.speedY=(Math.random()-.5)*.3;this.alpha=Math.random()*.4+.1;}
+    function initP(){particles=[];const c=Math.min(Math.floor((W*H)/22000),70);for(let i=0;i<c;i++)particles.push(new Particle());}
+    function animate(){ctx.clearRect(0,0,W,H);particles.forEach(p=>{p.x+=p.speedX;p.y+=p.speedY;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.color;ctx.globalAlpha=p.alpha;ctx.fill();ctx.globalAlpha=1;});requestAnimationFrame(animate);}
+    window.addEventListener('resize',()=>{resize();initP();});resize();initP();animate();
+    AOS.init({duration:600,easing:'ease-out-cubic',once:true,disable:false});
+    const header=document.getElementById('header'),scrollBtn=document.getElementById('scroll-top');
+    window.addEventListener('scroll',()=>{header.classList.toggle('scrolled',window.scrollY>60);scrollBtn.classList.toggle('show',window.scrollY>300);},{passive:true});
+    scrollBtn.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+    document.getElementById('nav-toggle').addEventListener('click',()=>document.getElementById('main-nav').classList.toggle('open'));
+    window.handleSubmit = function(e) {
+      // If you haven't set up Formspree yet, just show a mailto fallback
+      const action = document.getElementById('contact-form').action;
+      if (action.includes('YOUR_FORM_ID')) {
+        e.preventDefault();
+        const name = e.target.name.value;
+        const email = e.target.email.value;
+        const subject = e.target.subject.value || 'Portfolio Contact';
+        const message = e.target.message.value;
+        window.location.href = `mailto:karenamadi101@icloud.com?subject=${encodeURIComponent(subject)}&body=${encod
